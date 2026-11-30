@@ -1,0 +1,27 @@
+# ChangeFlow
+
+Software Configuration & Change Management for the Software Project Management (22CS710) course project.
+The spec is in [`CHANGEFLOW_SPEC.md`](CHANGEFLOW_SPEC.md) and the build plan is in [`EXECUTION_PLAN.md`](EXECUTION_PLAN.md).
+This is only a quick-start; the full README (architecture, mapping to syllabus topics, team ownership) comes in Phase 6.
+
+## Quick start
+
+```bash
+cp .env.example .env              # then set AUTH_SECRET (openssl rand -base64 32)
+npm install
+docker compose up -d              # Postgres 16 on host port 5433
+npx prisma migrate dev            # apply migrations
+npm run db:seed                   # CampusConnect demo users + project
+npm run dev                       # http://localhost:3000
+```
+
+Demo accounts (password `demo1234`): asha (admin), ravi (requester), meera / karthik (developers), neha (reviewer), vikram (CCA), sana (auditor), all `@changeflow.dev`.
+
+## Scripts
+
+| Script | What it does |
+|---|---|
+| `npm run dev` / `build` / `start` | Next.js |
+| `npm test` | Vitest unit tests (`lib/**/*.test.ts`) |
+| `npm run lint` / `typecheck` | ESLint / `tsc --noEmit` |
+| `npm run db:migrate` / `db:seed` / `db:reset` | Prisma |

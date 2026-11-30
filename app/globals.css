@@ -1,0 +1,230 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Dark is the default theme (spec §9). next-themes toggles `.dark` / `.light` on <html>. */
+@custom-variant dark (&:is(.dark *));
+
+/* ─── ChangeFlow design tokens — "calm control room" (spec §9) ─────────────── */
+:root,
+.dark {
+  --cf-bg: #0d0f12;
+  --cf-surface: #15181d;
+  --cf-surface-2: #1c2027;
+  --cf-border: #2a2f38;
+  --cf-text: #e8eaed;
+  --cf-muted: #9097a3;
+  --cf-card-highlight: inset 0 1px 0 0 rgb(255 255 255 / 0.04);
+  --cf-dot: rgb(255 255 255 / 0.06);
+  color-scheme: dark;
+}
+
+.light {
+  --cf-bg: #f7f7f5;
+  --cf-surface: #ffffff;
+  --cf-surface-2: #f1f1ee;
+  --cf-border: #e4e4e0;
+  --cf-text: #111418;
+  --cf-muted: #5e6570;
+  --cf-card-highlight: none;
+  --cf-dot: rgb(17 20 24 / 0.08);
+  color-scheme: light;
+}
+
+:root {
+  /* Brand & semantic */
+  --cf-primary: #12b886;
+  --cf-primary-hover: #0fa678;
+  --cf-on-primary: #04120d; /* dark text on jade keeps WCAG AA contrast */
+  --cf-ai: #7c5cff;
+  --cf-warning: #f59e0b;
+  --cf-danger: #f43f5e;
+  --cf-info: #38bdf8;
+
+  /* Workflow states */
+  --cf-state-submitted: #64748b;
+  --cf-state-under-evaluation: #38bdf8;
+  --cf-state-pending-decision: #f59e0b;
+  --cf-state-approved: #12b886;
+  --cf-state-deferred: #a78bfa;
+  --cf-state-rejected: #f43f5e;
+  --cf-state-in-progress: #6366f1;
+  --cf-state-in-review: #ec4899;
+  --cf-state-audit: #14b8a6;
+  --cf-state-closed: #22c55e;
+  --cf-state-withdrawn: #475569;
+
+  /* SCI types */
+  --cf-sci-requirements: #38bdf8;
+  --cf-sci-design: #a78bfa;
+  --cf-sci-database: #f59e0b;
+  --cf-sci-source: #12b886;
+  --cf-sci-test: #ec4899;
+  --cf-sci-manual: #94a3b8;
+  --cf-sci-other: #64748b;
+
+  /* Diff */
+  --cf-diff-add: rgb(18 184 134 / 0.14);
+  --cf-diff-del: rgb(244 63 94 / 0.14);
+  --cf-diff-add-word: rgb(18 184 134 / 0.32);
+  --cf-diff-del-word: rgb(244 63 94 / 0.32);
+
+  /* shadcn/ui semantic tokens mapped onto ChangeFlow tokens */
+  --radius: 0.75rem; /* 12px cards */
+  --background: var(--cf-bg);
+  --foreground: var(--cf-text);
+  --card: var(--cf-surface);
+  --card-foreground: var(--cf-text);
+  --popover: var(--cf-surface);
+  --popover-foreground: var(--cf-text);
+  --primary: var(--cf-primary);
+  --primary-foreground: var(--cf-on-primary);
+  --secondary: var(--cf-surface-2);
+  --secondary-foreground: var(--cf-text);
+  --muted: var(--cf-surface-2);
+  --muted-foreground: var(--cf-muted);
+  --accent: var(--cf-surface-2);
+  --accent-foreground: var(--cf-text);
+  --destructive: var(--cf-danger);
+  --border: var(--cf-border);
+  --input: var(--cf-border);
+  --ring: var(--cf-primary);
+  --chart-1: var(--cf-primary);
+  --chart-2: var(--cf-info);
+  --chart-3: var(--cf-warning);
+  --chart-4: #a78bfa;
+  --chart-5: #ec4899;
+  --sidebar: var(--cf-surface);
+  --sidebar-foreground: var(--cf-text);
+  --sidebar-primary: var(--cf-primary);
+  --sidebar-primary-foreground: var(--cf-on-primary);
+  --sidebar-accent: var(--cf-surface-2);
+  --sidebar-accent-foreground: var(--cf-text);
+  --sidebar-border: var(--cf-border);
+  --sidebar-ring: var(--cf-primary);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--cf-primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* ChangeFlow extras */
+  --color-surface: var(--cf-surface);
+  --color-surface-2: var(--cf-surface-2);
+  --color-ai: var(--cf-ai);
+  --color-warning: var(--cf-warning);
+  --color-danger: var(--cf-danger);
+  --color-info: var(--cf-info);
+
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-manrope);
+  --font-mono: var(--font-jetbrains-mono);
+
+  /* Type scale (spec §9): size / line-height */
+  --text-display: 3.5rem;
+  --text-display--line-height: 3.75rem;
+  --text-h1: 1.875rem;
+  --text-h1--line-height: 2.375rem;
+  --text-h2: 1.375rem;
+  --text-h2--line-height: 1.875rem;
+  --text-h3: 1.0625rem;
+  --text-h3--line-height: 1.625rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-small: 0.75rem;
+  --text-small--line-height: 1rem;
+  --text-kpi: 2.125rem;
+  --text-kpi--line-height: 2.5rem;
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.67);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.33);
+  --radius-2xl: calc(var(--radius) * 1.67);
+  --radius-3xl: calc(var(--radius) * 2);
+  --radius-4xl: calc(var(--radius) * 2.67);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground text-body antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  .font-heading {
+    font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.02em;
+    font-weight: 650;
+  }
+  :focus-visible {
+    outline: 2px solid var(--cf-primary);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* Every stat uses tabular numbers */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Card with the subtle inner top highlight used in dark mode */
+  .cf-card {
+    background: var(--cf-surface);
+    border: 1px solid var(--cf-border);
+    border-radius: var(--radius);
+    box-shadow: var(--cf-card-highlight);
+  }
+  /* Dot-grid background for graph canvases */
+  .cf-dot-grid {
+    background-image: radial-gradient(var(--cf-dot) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

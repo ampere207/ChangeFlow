@@ -1,0 +1,476 @@
+// ChangeFlow data model — see CHANGEFLOW_SPEC.md §7 and EXECUTION_PLAN.md §2 (D4, D5).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  REQUESTER
+  DEVELOPER
+  REVIEWER
+  CCA
+  AUDITOR
+}
+
+enum SciType {
+  REQUIREMENTS
+  DESIGN
+  DATABASE
+  SOURCE
+  TEST
+  MANUAL
+  OTHER
+}
+
+enum SciStatus {
+  DRAFT
+  UNDER_REVIEW
+  BASELINED
+  CHECKED_OUT
+}
+
+enum DependencyType {
+  DERIVED_FROM
+  IMPLEMENTS
+  TESTS
+  USES
+  DOCUMENTS
+}
+
+enum ChangeType {
+  CORRECTIVE
+  ADAPTIVE
+  PERFECTIVE
+  PREVENTIVE
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum CrStatus {
+  SUBMITTED
+  UNDER_EVALUATION
+  PENDING_DECISION
+  APPROVED
+  REJECTED
+  DEFERRED
+  IN_PROGRESS
+  IN_REVIEW
+  AUDIT
+  CLOSED
+  WITHDRAWN
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum DecisionKind {
+  APPROVE
+  REJECT
+  DEFER
+  REOPEN
+}
+
+enum EcoTaskStatus {
+  TODO
+  CHECKED_OUT
+  CHECKED_IN
+}
+
+enum ReviewVerdict {
+  APPROVED
+  CHANGES_REQUESTED
+}
+
+enum AuditResult {
+  PASS
+  FAIL
+}
+
+// ─── People & projects ──────────────────────────────────────────────────────
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  avatarColor  String   @default("#12B886")
+  createdAt    DateTime @default(now())
+
+  memberships       ProjectMember[]
+  ownedScis         Sci[]           @relation("SciOwner")
+  checkedOutScis    Sci[]           @relation("SciCheckedOutBy")
+  versions          SciVersion[]
+  baselines         Baseline[]
+  changeRequests    ChangeRequest[]
+  evaluations       Evaluation[]
+  decisions         Decision[]
+  ecosIssued        Eco[]
+  ecoTasks          EcoTask[]
+  reviews           Review[]
+  audits            Audit[]
+  comments          Comment[]
+  activity          ActivityEvent[]
+  notifications     Notification[]
+  aiRecordsAccepted AIRecord[]
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  name        String
+  description String   @default("")
+  createdAt   DateTime @default(now())
+
+  members        ProjectMember[]
+  scis           Sci[]
+  baselines      Baseline[]
+  changeRequests ChangeRequest[]
+  activity       ActivityEvent[]
+  notifications  Notification[]
+  aiRecords      AIRecord[]
+  counters       KeyCounter[]
+}
+
+model ProjectMember {
+  id        String @id @default(cuid())
+  projectId String
+  userId    String
+  roles     Role[]
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+}
+
+/// Per-project sequence for CR numbers ("CR") and SCI keys (one scope per SCI type prefix, e.g. "SCI-REQ").
+model KeyCounter {
+  projectId String
+  scope     String
+  value     Int    @default(0)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, scope])
+}
+
+// ─── Configuration items & versions ─────────────────────────────────────────
+
+model Sci {
+  id               String    @id @default(cuid())
+  projectId        String
+  key              String
+  name             String
+  type             SciType
+  description      String    @default("")
+  ownerId          String
+  status           SciStatus @default(DRAFT)
+  currentVersionId String?   @unique
+  checkedOutById   String?
+  checkedOutAt     DateTime?
+  workingCopy      String?
+  tags             String[]
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  project        Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  owner          User           @relation("SciOwner", fields: [ownerId], references: [id])
+  checkedOutBy   User?          @relation("SciCheckedOutBy", fields: [checkedOutById], references: [id])
+  currentVersion SciVersion?    @relation("SciCurrentVersion", fields: [currentVersionId], references: [id])
+  versions       SciVersion[]   @relation("SciVersions")
+  dependsOn      Dependency[]   @relation("DependencyFrom")
+  dependents     Dependency[]   @relation("DependencyTo")
+  baselineItems  BaselineItem[]
+  ecoTasks       EcoTask[]
+  reviews        Review[]
+
+  @@unique([projectId, key])
+  @@index([projectId, status])
+}
+
+model SciVersion {
+  id              String   @id @default(cuid())
+  sciId           String
+  version         String
+  major           Int
+  minor           Int
+  branch          String?
+  content         String
+  changeSummary   String
+  authorId        String
+  parentVersionId String?
+  crId            String?
+  ecoTaskId       String?
+  createdAt       DateTime @default(now())
+
+  sci           Sci            @relation("SciVersions", fields: [sciId], references: [id], onDelete: Cascade)
+  currentOf     Sci?           @relation("SciCurrentVersion")
+  author        User           @relation(fields: [authorId], references: [id])
+  parent        SciVersion?    @relation("VersionTree", fields: [parentVersionId], references: [id])
+  children      SciVersion[]   @relation("VersionTree")
+  cr            ChangeRequest? @relation(fields: [crId], references: [id])
+  ecoTask       EcoTask?       @relation("TaskVersions", fields: [ecoTaskId], references: [id])
+  baselineItems BaselineItem[]
+  reviews       Review[]
+  newVersionOf  EcoTask?       @relation("TaskNewVersion")
+
+  @@unique([sciId, version, branch])
+  @@index([sciId, createdAt])
+  @@index([crId])
+}
+
+/// "from depends on to": changing `to` may impact `from`.
+model Dependency {
+  id        String         @id @default(cuid())
+  fromSciId String
+  toSciId   String
+  type      DependencyType
+  createdAt DateTime       @default(now())
+
+  from Sci @relation("DependencyFrom", fields: [fromSciId], references: [id], onDelete: Cascade)
+  to   Sci @relation("DependencyTo", fields: [toSciId], references: [id], onDelete: Cascade)
+
+  @@unique([fromSciId, toSciId])
+}
+
+// ─── Baselines ──────────────────────────────────────────────────────────────
+
+model Baseline {
+  id           String   @id @default(cuid())
+  projectId    String
+  name         String
+  description  String   @default("")
+  createdById  String
+  createdAt    DateTime @default(now())
+  releaseNotes Json?
+
+  project   Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdBy User           @relation(fields: [createdById], references: [id])
+  items     BaselineItem[]
+  audits    Audit[]
+
+  @@index([projectId, createdAt])
+}
+
+model BaselineItem {
+  id         String @id @default(cuid())
+  baselineId String
+  sciId      String
+  versionId  String
+
+  baseline Baseline   @relation(fields: [baselineId], references: [id], onDelete: Cascade)
+  sci      Sci        @relation(fields: [sciId], references: [id], onDelete: Cascade)
+  version  SciVersion @relation(fields: [versionId], references: [id])
+
+  @@unique([baselineId, sciId])
+}
+
+// ─── Change control ─────────────────────────────────────────────────────────
+
+model ChangeRequest {
+  id            String     @id @default(cuid())
+  projectId     String
+  number        Int
+  title         String
+  description   String
+  reason        String
+  type          ChangeType
+  priority      Priority
+  status        CrStatus   @default(SUBMITTED)
+  requesterId   String
+  relatedSciIds String[]
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  closedAt      DateTime?
+
+  project    Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  requester  User         @relation(fields: [requesterId], references: [id])
+  evaluation Evaluation?
+  decisions  Decision[]
+  eco        Eco?
+  reviews    Review[]
+  audits     Audit[]
+  comments   Comment[]
+  versions   SciVersion[]
+
+  @@unique([projectId, number])
+  @@index([projectId, status])
+}
+
+model Evaluation {
+  id              String    @id @default(cuid())
+  crId            String    @unique
+  evaluatorId     String
+  affectedSciIds  String[]
+  effortDays      Float
+  /// Optional AI range { low, likely, high } (EXECUTION_PLAN D5)
+  effortRange     Json?
+  riskLevel       RiskLevel
+  riskDescription String
+  impactSummary   String
+  testingNeeded   String[]
+  alternatives    String[]
+  aiAssisted      Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+
+  cr        ChangeRequest @relation(fields: [crId], references: [id], onDelete: Cascade)
+  evaluator User          @relation(fields: [evaluatorId], references: [id])
+}
+
+model Decision {
+  id          String       @id @default(cuid())
+  crId        String
+  deciderId   String
+  decision    DecisionKind
+  comment     String
+  revisitDate DateTime?
+  createdAt   DateTime     @default(now())
+
+  cr      ChangeRequest @relation(fields: [crId], references: [id], onDelete: Cascade)
+  decider User          @relation(fields: [deciderId], references: [id])
+
+  @@index([crId, createdAt])
+}
+
+model Eco {
+  id         String   @id @default(cuid())
+  crId       String   @unique
+  issuedById String
+  createdAt  DateTime @default(now())
+
+  cr       ChangeRequest @relation(fields: [crId], references: [id], onDelete: Cascade)
+  issuedBy User          @relation(fields: [issuedById], references: [id])
+  tasks    EcoTask[]
+}
+
+model EcoTask {
+  id           String        @id @default(cuid())
+  ecoId        String
+  sciId        String
+  assigneeId   String
+  description  String
+  dueDate      DateTime
+  status       EcoTaskStatus @default(TODO)
+  newVersionId String?       @unique
+
+  eco        Eco          @relation(fields: [ecoId], references: [id], onDelete: Cascade)
+  sci        Sci          @relation(fields: [sciId], references: [id])
+  assignee   User         @relation(fields: [assigneeId], references: [id])
+  newVersion SciVersion?  @relation("TaskNewVersion", fields: [newVersionId], references: [id])
+  versions   SciVersion[] @relation("TaskVersions")
+
+  @@unique([ecoId, sciId])
+}
+
+model Review {
+  id         String        @id @default(cuid())
+  crId       String
+  sciId      String
+  versionId  String
+  reviewerId String
+  /// Review round, incremented each time the reviewer sends the CR back (EXECUTION_PLAN D4)
+  round      Int           @default(1)
+  verdict    ReviewVerdict
+  comment    String        @default("")
+  createdAt  DateTime      @default(now())
+
+  cr       ChangeRequest @relation(fields: [crId], references: [id], onDelete: Cascade)
+  sci      Sci           @relation(fields: [sciId], references: [id])
+  version  SciVersion    @relation(fields: [versionId], references: [id])
+  reviewer User          @relation(fields: [reviewerId], references: [id])
+
+  @@index([crId, round])
+}
+
+model Audit {
+  id         String      @id @default(cuid())
+  crId       String?
+  baselineId String?
+  auditorId  String
+  answers    Json
+  autoChecks Json
+  result     AuditResult
+  findings   String?
+  createdAt  DateTime    @default(now())
+
+  cr       ChangeRequest? @relation(fields: [crId], references: [id], onDelete: Cascade)
+  baseline Baseline?      @relation(fields: [baselineId], references: [id], onDelete: Cascade)
+  auditor  User           @relation(fields: [auditorId], references: [id])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  crId      String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+
+  cr     ChangeRequest @relation(fields: [crId], references: [id], onDelete: Cascade)
+  author User          @relation(fields: [authorId], references: [id])
+
+  @@index([crId, createdAt])
+}
+
+// ─── Status accounting ──────────────────────────────────────────────────────
+
+model ActivityEvent {
+  id         String   @id @default(cuid())
+  projectId  String
+  actorId    String
+  type       String
+  entityType String
+  entityId   String
+  summary    String
+  meta       Json     @default("{}")
+  createdAt  DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  actor   User    @relation(fields: [actorId], references: [id])
+
+  @@index([projectId, createdAt])
+  @@index([entityType, entityId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  projectId String
+  type      String
+  title     String
+  link      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read, createdAt])
+}
+
+model AIRecord {
+  id           String   @id @default(cuid())
+  projectId    String
+  kind         String
+  input        Json
+  output       Json
+  acceptedById String?
+  createdAt    DateTime @default(now())
+
+  project    Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  acceptedBy User?   @relation(fields: [acceptedById], references: [id])
+}
