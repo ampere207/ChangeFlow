@@ -97,6 +97,15 @@ describe("resource rules", () => {
     expect(can(null, "project.create", { isAdminSomewhere: false, anyProjectExists: true }).allowed).toBe(false);
     expect(can(null, "project.create", { isAdminSomewhere: true, anyProjectExists: true }).allowed).toBe(true);
   });
+  it("draft review requests and remaining actions", () => {
+    expect(can(ravi, "sci.requestReview", { ownerId: "ravi", status: "DRAFT" }).allowed).toBe(true);
+    expect(can(ravi, "sci.requestReview", { ownerId: "x", status: "DRAFT" })).toMatchObject({ code: "NOT_OWNER" });
+    expect(can(meera, "sci.requestReview", { ownerId: "x", status: "BASELINED" })).toMatchObject({ code: "INVALID_STATE" });
+    expect(can(meera, "dependency.manage", none).allowed).toBe(true);
+    expect(can(neha, "dependency.manage", none).allowed).toBe(false);
+    expect(can(ravi, "project.view", none).allowed).toBe(true);
+    expect(can(ravi, "ai.use", none).allowed).toBe(true);
+  });
   it("assertCan throws PermissionError", () => {
     expect(() => assertCan(ravi, "cr.decide", none)).toThrow(PermissionError);
   });
