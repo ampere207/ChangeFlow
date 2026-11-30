@@ -3,7 +3,7 @@
  * Phase 0: users, project, memberships.
  * Phase 2: SCIs with 2–4 versions each (one variant branch), dependencies, both baselines, key counters,
  *          and back-dated activity events.
- * Phase 3 adds change requests by replaying each CR's lifecycle through lib/core (EXECUTION_PLAN D12).
+ * Phase 3: change requests CR-008…CR-021, replayed through the real change-control services (EXECUTION_PLAN D12).
  *
  * Re-runnable: users are upserted and the CampusConnect project is recreated from scratch.
  * Other projects are never touched.
@@ -16,6 +16,7 @@ import { findAnyCycle } from "../lib/core/impact";
 import { compareVersions, parseVersion } from "../lib/core/versioning";
 import { SCI_KEY_PREFIX } from "../lib/core/types";
 import { CC_BASELINES, CC_CONTENT } from "./seed-data/campusconnect-content";
+import { seedChanges } from "./seed-data/campusconnect-changes";
 
 const prisma = new PrismaClient();
 const PROJECT_NAME = "CampusConnect";
@@ -177,15 +178,26 @@ async function main() {
     });
   }
 
+  // ── Change requests (replayed through lib/services so every rule is respected) ──
+  const steps = await seedChanges({
+    prisma,
+    projectId,
+    users,
+    roles: Object.fromEntries(DEMO_USERS.map((u) => [u.key, u.roles])),
+    sciIds,
+    now: NOW,
+  });
+
   const counts = await Promise.all([
     prisma.sci.count({ where: { projectId } }),
     prisma.sciVersion.count({ where: { sci: { projectId } } }),
     prisma.dependency.count({ where: { from: { projectId } } }),
     prisma.activityEvent.count({ where: { projectId } }),
+    prisma.changeRequest.count({ where: { projectId } }),
   ]);
   console.log(
     `Seeded ${DEMO_USERS.length} users and "${PROJECT_NAME}": ${counts[0]} SCIs, ${counts[1]} versions, ${counts[2]} dependencies, ` +
-      `${CC_BASELINES.length} baselines, ${counts[3]} activity events. Password: ${DEMO_PASSWORD}`,
+      `${CC_BASELINES.length} baselines, ${counts[4]} change requests (${steps} lifecycle steps), ${counts[3]} activity events. Password: ${DEMO_PASSWORD}`,
   );
 }
 

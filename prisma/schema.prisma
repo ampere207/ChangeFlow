@@ -193,7 +193,7 @@ model Sci {
   project        Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
   owner          User           @relation("SciOwner", fields: [ownerId], references: [id])
   checkedOutBy   User?          @relation("SciCheckedOutBy", fields: [checkedOutById], references: [id])
-  currentVersion SciVersion?    @relation("SciCurrentVersion", fields: [currentVersionId], references: [id])
+  currentVersion SciVersion?    @relation("SciCurrentVersion", fields: [currentVersionId], references: [id], onDelete: SetNull)
   versions       SciVersion[]   @relation("SciVersions")
   dependsOn      Dependency[]   @relation("DependencyFrom")
   dependents     Dependency[]   @relation("DependencyTo")
@@ -224,10 +224,10 @@ model SciVersion {
   sci           Sci            @relation("SciVersions", fields: [sciId], references: [id], onDelete: Cascade)
   currentOf     Sci?           @relation("SciCurrentVersion")
   author        User           @relation(fields: [authorId], references: [id])
-  parent        SciVersion?    @relation("VersionTree", fields: [parentVersionId], references: [id])
+  parent        SciVersion?    @relation("VersionTree", fields: [parentVersionId], references: [id], onDelete: SetNull)
   children      SciVersion[]   @relation("VersionTree")
-  cr            ChangeRequest? @relation(fields: [crId], references: [id])
-  ecoTask       EcoTask?       @relation("TaskVersions", fields: [ecoTaskId], references: [id])
+  cr            ChangeRequest? @relation(fields: [crId], references: [id], onDelete: SetNull)
+  ecoTask       EcoTask?       @relation("TaskVersions", fields: [ecoTaskId], references: [id], onDelete: SetNull)
   baselineItems BaselineItem[]
   reviews       Review[]
   newVersionOf  EcoTask?       @relation("TaskNewVersion")
@@ -278,7 +278,7 @@ model BaselineItem {
 
   baseline Baseline   @relation(fields: [baselineId], references: [id], onDelete: Cascade)
   sci      Sci        @relation(fields: [sciId], references: [id], onDelete: Cascade)
-  version  SciVersion @relation(fields: [versionId], references: [id])
+  version  SciVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
 
   @@unique([baselineId, sciId])
 }
@@ -300,6 +300,8 @@ model ChangeRequest {
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
   closedAt      DateTime?
+  /// Current technical-review round; +1 on "request changes" and on a failed audit (EXECUTION_PLAN D4)
+  reviewRound   Int        @default(1)
 
   project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
   requester   User         @relation(fields: [requesterId], references: [id])
@@ -373,9 +375,9 @@ model EcoTask {
   newVersionId String?       @unique
 
   eco        Eco          @relation(fields: [ecoId], references: [id], onDelete: Cascade)
-  sci        Sci          @relation(fields: [sciId], references: [id])
+  sci        Sci          @relation(fields: [sciId], references: [id], onDelete: Cascade)
   assignee   User         @relation(fields: [assigneeId], references: [id])
-  newVersion SciVersion?  @relation("TaskNewVersion", fields: [newVersionId], references: [id])
+  newVersion SciVersion?  @relation("TaskNewVersion", fields: [newVersionId], references: [id], onDelete: SetNull)
   versions   SciVersion[] @relation("TaskVersions")
 
   @@unique([ecoId, sciId])
@@ -394,8 +396,8 @@ model Review {
   createdAt  DateTime      @default(now())
 
   cr       ChangeRequest @relation(fields: [crId], references: [id], onDelete: Cascade)
-  sci      Sci           @relation(fields: [sciId], references: [id])
-  version  SciVersion    @relation(fields: [versionId], references: [id])
+  sci      Sci           @relation(fields: [sciId], references: [id], onDelete: Cascade)
+  version  SciVersion    @relation(fields: [versionId], references: [id], onDelete: Cascade)
   reviewer User          @relation(fields: [reviewerId], references: [id])
 
   @@index([crId, round])

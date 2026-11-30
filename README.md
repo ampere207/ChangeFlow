@@ -23,5 +23,6 @@ Demo accounts (password `demo1234`): asha (admin), ravi (requester), meera / kar
 |---|---|
 | `npm run dev` / `build` / `start` | Next.js |
 | `npm test` | Vitest unit tests (`lib/**/*.test.ts`) |
+| `npm run test:integration` | Service-level DB tests against `changeflow_test` (create it once: `docker exec changeflow-db createdb -U changeflow changeflow_test`) |
 | `npm run lint` / `typecheck` | ESLint / `tsc --noEmit` |
 | `npm run db:migrate` / `db:seed` / `db:reset` | Prisma |

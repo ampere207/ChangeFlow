@@ -24,6 +24,7 @@ export interface NotifyInput {
   type: string;
   title: string;
   link: string;
+  createdAt?: Date;
 }
 
 /** Create in-app notifications for several users (deduplicated, never notifies the actor). */
