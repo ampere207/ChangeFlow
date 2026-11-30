@@ -4,6 +4,7 @@ import {
   formatVersion,
   isNewer,
   isValidVersion,
+  nextVersionNumber,
   nextMajor,
   nextMinor,
   parseVersion,
@@ -43,4 +44,24 @@ describe("versioning details", () => {
     expect(versionLabel("1.4")).toBe("v1.4");
     expect(versionLabel("1.4", "mobile-variant")).toBe("v1.4 (mobile-variant)");
   });
+});
+
+describe("nextVersionNumber (main line and variants)", () => {
+  const existing = [
+    { version: "1.0" },
+    { version: "1.1", branch: null },
+    { version: "1.2", branch: "mobile-variant" },
+    { version: "1.10" },
+    { version: "1.9" },
+  ];
+  it("first version is 1.0", () => expect(nextVersionNumber([])).toBe("1.0"));
+  it("main line continues from its highest version", () => expect(nextVersionNumber(existing)).toBe("1.11"));
+  it("an existing variant continues from its own latest", () => {
+    expect(nextVersionNumber(existing, { branch: "mobile-variant" })).toBe("1.3");
+  });
+  it("a new variant starts after its parent", () => {
+    expect(nextVersionNumber(existing, { branch: "kiosk", parentVersion: "1.1" })).toBe("1.2");
+    expect(() => nextVersionNumber(existing, { branch: "kiosk" })).toThrow(/parent/);
+  });
+  it("blank branch means main line", () => expect(nextVersionNumber(existing, { branch: "  " })).toBe("1.11"));
 });

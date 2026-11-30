@@ -106,6 +106,14 @@ describe("resource rules", () => {
     expect(can(ravi, "project.view", none).allowed).toBe(true);
     expect(can(ravi, "ai.use", none).allowed).toBe(true);
   });
+  it("attachments: owner/developer attach, uploader/admin delete", () => {
+    expect(can(ravi, "sci.attach", { ownerId: "ravi" }).allowed).toBe(true);
+    expect(can(ravi, "sci.attach", { ownerId: "x" })).toMatchObject({ code: "NOT_OWNER" });
+    expect(can(meera, "sci.attach", { ownerId: "x" }).allowed).toBe(true);
+    expect(can(ravi, "attachment.delete", { uploadedById: "ravi" }).allowed).toBe(true);
+    expect(can(meera, "attachment.delete", { uploadedById: "ravi" }).allowed).toBe(false);
+    expect(can(asha, "attachment.delete", { uploadedById: "ravi" }).allowed).toBe(true);
+  });
   it("assertCan throws PermissionError", () => {
     expect(() => assertCan(ravi, "cr.decide", none)).toThrow(PermissionError);
   });

@@ -20,6 +20,8 @@ export interface ActionResources {
   "sci.create": Record<string, never>;
   "sci.editDraft": { ownerId: string; status: SciStatus };
   "sci.requestReview": { ownerId: string; status: SciStatus };
+  "sci.attach": { ownerId: string };
+  "attachment.delete": { uploadedById: string };
   "dependency.manage": Record<string, never>;
   "sci.checkOut": { assigneeId: string };
   "sci.checkIn": { checkedOutById: string | null };
@@ -77,6 +79,10 @@ const RULES: { [A in Action]: Rule<A> } = {
     if (r.ownerId === a.id || has(a, "DEVELOPER")) return ALLOW;
     return deny("NOT_OWNER", "Only the owner or a developer can request a review.");
   },
+  "sci.attach": (a, r) =>
+    r.ownerId === a.id || has(a, "DEVELOPER") ? ALLOW : deny("NOT_OWNER", "Only the owner or a developer can attach files to this item."),
+  "attachment.delete": (a, r) =>
+    r.uploadedById === a.id || has(a) ? ALLOW : deny("NOT_OWNER", "Only the uploader or an admin can delete this file."),
   "dependency.manage": (a) => needRole(a, ["DEVELOPER"], "manage dependencies"),
   "sci.checkOut": (a, r) => {
     if (!a.roles.includes("DEVELOPER") && !a.roles.includes("ADMIN")) return deny("FORBIDDEN_ROLE", "Only developers can check out items.");

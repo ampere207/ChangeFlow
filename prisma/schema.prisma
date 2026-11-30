@@ -128,6 +128,7 @@ model User {
   activity          ActivityEvent[]
   notifications     Notification[]
   aiRecordsAccepted AIRecord[]
+  attachments       Attachment[]
 }
 
 model Project {
@@ -144,6 +145,7 @@ model Project {
   notifications  Notification[]
   aiRecords      AIRecord[]
   counters       KeyCounter[]
+  attachments    Attachment[]
 }
 
 model ProjectMember {
@@ -198,6 +200,7 @@ model Sci {
   baselineItems  BaselineItem[]
   ecoTasks       EcoTask[]
   reviews        Review[]
+  attachments    Attachment[]
 
   @@unique([projectId, key])
   @@index([projectId, status])
@@ -298,15 +301,16 @@ model ChangeRequest {
   updatedAt     DateTime   @updatedAt
   closedAt      DateTime?
 
-  project    Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  requester  User         @relation(fields: [requesterId], references: [id])
-  evaluation Evaluation?
-  decisions  Decision[]
-  eco        Eco?
-  reviews    Review[]
-  audits     Audit[]
-  comments   Comment[]
-  versions   SciVersion[]
+  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  requester   User         @relation(fields: [requesterId], references: [id])
+  evaluation  Evaluation?
+  decisions   Decision[]
+  eco         Eco?
+  reviews     Review[]
+  audits      Audit[]
+  comments    Comment[]
+  versions    SciVersion[]
+  attachments Attachment[]
 
   @@unique([projectId, number])
   @@index([projectId, status])
@@ -473,4 +477,26 @@ model AIRecord {
 
   project    Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
   acceptedBy User?   @relation(fields: [acceptedById], references: [id])
+}
+
+/// File attached to an SCI or a CR. Bytes live in the storage adapter (local /uploads by default — lib/storage).
+model Attachment {
+  id           String   @id @default(cuid())
+  projectId    String
+  sciId        String?
+  crId         String?
+  name         String
+  size         Int
+  mimeType     String
+  storageKey   String   @unique
+  uploadedById String
+  createdAt    DateTime @default(now())
+
+  project    Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sci        Sci?           @relation(fields: [sciId], references: [id], onDelete: Cascade)
+  cr         ChangeRequest? @relation(fields: [crId], references: [id], onDelete: Cascade)
+  uploadedBy User           @relation(fields: [uploadedById], references: [id])
+
+  @@index([sciId])
+  @@index([crId])
 }

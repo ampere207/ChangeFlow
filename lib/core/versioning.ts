@@ -58,3 +58,25 @@ export function sortVersionsDesc<T>(items: readonly T[], get: (t: T) => string):
 export function versionLabel(v: string, branch?: string | null): string {
   return branch ? `v${v} (${branch})` : `v${v}`;
 }
+
+/**
+ * Number for the next version of an SCI.
+ * Main line (branch null): next minor after the highest main-line version (or 1.0 for the first).
+ * A branch/variant continues from its own latest version, or from the parent version when it starts.
+ */
+export function nextVersionNumber(
+  existing: readonly { version: string; branch?: string | null }[],
+  target: { branch?: string | null; parentVersion?: string | null } = {},
+): string {
+  const branch = target.branch?.trim() || null;
+  const line = existing.filter((v) => (v.branch?.trim() || null) === branch).map((v) => v.version);
+  if (line.length) return nextMinor(line.reduce((a, b) => (compareVersions(a, b) >= 0 ? a : b)));
+  if (branch) {
+    if (!target.parentVersion) throw new DomainError("VALIDATION", "A new variant needs a parent version to branch from.");
+    return nextMinor(target.parentVersion);
+  }
+  return INITIAL_VERSION;
+}
+
+/** Variant names: lowercase words joined by hyphens, e.g. "mobile-variant". */
+export const BRANCH_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
