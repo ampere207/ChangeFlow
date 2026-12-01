@@ -6,6 +6,7 @@ import type { Role } from "@/lib/core/types";
 import type { SessionUser } from "@/lib/session";
 import { Sidebar } from "./sidebar";
 import { TopBar } from "./top-bar";
+import { CommandPalette } from "./command-palette";
 
 export interface ShellProject {
   id: string;
@@ -27,7 +28,7 @@ export interface ShellData {
   queueCounts: Record<string, Partial<Record<"changes" | "audits", number>>>;
 }
 
-const ShellContext = createContext<(ShellData & { currentProject: ShellProject | null }) | null>(null);
+const ShellContext = createContext<(ShellData & { currentProject: ShellProject | null; openPalette: () => void }) | null>(null);
 
 export function useShell() {
   const ctx = useContext(ShellContext);
@@ -41,6 +42,18 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
   const params = useParams<{ projectId?: string }>();
   const currentProject = data.projects.find((p) => p.id === params.projectId) ?? null;
   const [collapsed, setCollapsed] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((o) => !o);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
     try {
@@ -56,7 +69,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
     });
 
   return (
-    <ShellContext.Provider value={{ ...data, currentProject }}>
+    <ShellContext.Provider value={{ ...data, currentProject, openPalette: () => setPaletteOpen(true) }}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">
         Skip to content
       </a>
@@ -69,6 +82,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
           </main>
         </div>
       </div>
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} project={currentProject} projects={data.projects} />
     </ShellContext.Provider>
   );
 }

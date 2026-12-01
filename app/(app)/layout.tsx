@@ -2,6 +2,7 @@ import { AppShell, type ShellData } from "@/components/shell/app-shell";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import type { Role } from "@/lib/core/types";
+import { queueCounts } from "@/lib/queries/queue";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
@@ -20,7 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     projects: memberships.map((m) => ({ id: m.project.id, name: m.project.name, roles: m.roles as Role[] })),
     notifications: notifications.map((n) => ({ id: n.id, title: n.title, link: n.link, read: n.read, createdAt: n.createdAt.toISOString() })),
     unreadCount,
-    queueCounts: {}, // "My queue" counts are wired in Phase 3/4
+    queueCounts: await queueCounts(memberships.map((m) => ({ projectId: m.project.id, actor: { id: user.id, roles: m.roles as Role[] } }))),
   };
 
   return <AppShell data={data}>{children}</AppShell>;

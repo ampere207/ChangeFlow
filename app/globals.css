@@ -16,6 +16,14 @@
   --cf-muted: #9097a3;
   --cf-card-highlight: inset 0 1px 0 0 rgb(255 255 255 / 0.04);
   --cf-dot: rgb(255 255 255 / 0.06);
+  /* Chart roles (validated with the dataviz palette validator against #15181D) */
+  --cf-series-1: #3987e5;
+  --cf-series-2: #d95926;
+  --cf-series-3: #199e70;
+  --cf-series-4: #c98500;
+  --cf-series-5: #d55181;
+  --cf-bar: #12b886;
+  --cf-grid: rgb(255 255 255 / 0.07);
   color-scheme: dark;
 }
 
@@ -28,6 +36,14 @@
   --cf-muted: #5e6570;
   --cf-card-highlight: none;
   --cf-dot: rgb(17 20 24 / 0.08);
+  /* Chart roles for the light surface (same hues, light steps) */
+  --cf-series-1: #2a78d6;
+  --cf-series-2: #eb6834;
+  --cf-series-3: #1baf7a;
+  --cf-series-4: #eda100;
+  --cf-series-5: #e87ba4;
+  --cf-bar: #0c8f68;
+  --cf-grid: rgb(17 20 24 / 0.08);
   color-scheme: light;
 }
 
@@ -364,4 +380,35 @@
 }
 .cf-pulse {
   animation: cf-pulse 1.2s ease-out infinite;
+}
+
+/* ─── Print (status report) ──────────────────────────────────────────────── */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  :root,
+  .dark {
+    --cf-bg: #ffffff;
+    --cf-surface: #ffffff;
+    --cf-surface-2: #f4f4f2;
+    --cf-border: #d9d9d4;
+    --cf-text: #111418;
+    --cf-muted: #4f5660;
+    --cf-card-highlight: none;
+    color-scheme: light;
+  }
+  aside[aria-label="Primary"],
+  header.sticky,
+  .no-print,
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+  main#main {
+    padding: 0 !important;
+  }
+  .cf-card {
+    break-inside: avoid;
+    box-shadow: none;
+  }
 }

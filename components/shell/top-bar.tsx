@@ -71,7 +71,7 @@ function ThemeToggle() {
 }
 
 export function TopBar() {
-  const { user } = useShell();
+  const { user, openPalette } = useShell();
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/80 px-6 backdrop-blur lg:px-8">
       <Breadcrumb />
@@ -79,13 +79,13 @@ export function TopBar() {
         <Button
           variant="outline"
           className="hidden h-8 gap-2 px-2.5 text-muted-foreground md:inline-flex"
-          aria-label="Search and commands (coming in Phase 4)"
-          title="Command palette arrives in Phase 4"
-          disabled
+          aria-label="Search and commands"
+          aria-keyshortcuts="Control+K Meta+K"
+          onClick={openPalette}
         >
           <Search className="size-3.5" aria-hidden="true" />
           <span>Search…</span>
-          <kbd className="rounded border border-border bg-surface-2 px-1.5 font-mono text-[10px]">⌘K</kbd>
+          <kbd className="rounded border border-border bg-surface-2 px-1.5 font-mono text-[10px]">Ctrl K</kbd>
         </Button>
         <RoleChips />
         <NotificationBell />
