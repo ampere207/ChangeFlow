@@ -85,3 +85,37 @@ export const createBaseline = projectAction(createSchema, async ({ input, user, 
   revalidatePath(`/p/${projectId}`, "layout");
   return { id: baseline.id };
 });
+
+const notesSchema = z.object({
+  projectId: id,
+  baselineId: id,
+  notes: z.object({
+    title: z.string().trim().min(1, "Give the release notes a title.").max(200),
+    highlights: z.array(z.string().trim().min(1).max(500)).max(10),
+    sections: z.array(z.object({ heading: z.string().trim().min(1).max(60), items: z.array(z.string().trim().min(1).max(1000)).max(50) })).max(10),
+  }),
+  /** Set when the text started from an AI draft (traceability). */
+  aiRecordId: z.string().optional(),
+});
+
+/** Release notes are descriptive metadata; the baseline's items stay immutable. */
+export const saveReleaseNotes = projectAction(notesSchema, async ({ input, user, tx, authorize, projectId }) => {
+  authorize("baseline.create", {});
+  const baseline = await tx.baseline.findFirst({ where: { id: input.baselineId, projectId } });
+  if (!baseline) throw new DomainError("NOT_FOUND", "Baseline not found.");
+  await tx.baseline.update({ where: { id: baseline.id }, data: { releaseNotes: { ...input.notes, aiAssisted: !!input.aiRecordId, savedBy: user.name, savedAt: new Date().toISOString() } } });
+  if (input.aiRecordId) {
+    await tx.aIRecord.updateMany({ where: { id: input.aiRecordId, projectId }, data: { acceptedById: user.id, acceptedAt: new Date(), accepted: { saved: true } } });
+  }
+  await recordActivity(tx, {
+    projectId,
+    actorId: user.id,
+    type: "baseline.release_notes_saved",
+    entityType: "BASELINE",
+    entityId: baseline.id,
+    summary: `${user.name} saved release notes for “${baseline.name}”${input.aiRecordId ? " (from an AI draft)" : ""}`,
+    meta: { aiAssisted: !!input.aiRecordId },
+  });
+  revalidatePath(`/p/${projectId}/baselines/${baseline.id}`);
+  return { ok: true };
+});

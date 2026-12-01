@@ -17,6 +17,10 @@ npm run dev                       # http://localhost:3000
 
 Demo accounts (password `demo1234`): asha (admin), ravi (requester), meera / karthik (developers), neha (reviewer), vikram (CCA), sana (auditor), all `@changeflow.dev`.
 
+## AI features (optional)
+
+Set `ANTHROPIC_API_KEY` in `.env` to turn on the five AI drafts (impact suggestions, change-report draft, release notes, diff explainer, duplicate-CR check). Without it the app works fully and AI buttons are disabled. AI output is always a draft with an “AI-suggested” badge; a person with the right role accepts or edits it, and every call is logged in `AIRecord`. Calls use structured outputs, are validated with Zod (one retry), time out after 30 s, are rate-limited to 20 per user per 10 minutes, and enable Anthropic's server-side refusal fallback.
+
 ## Scripts
 
 | Script | What it does |

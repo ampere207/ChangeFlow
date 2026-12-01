@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import type { Role } from "@/lib/core/types";
 import { queueCounts } from "@/lib/queries/queue";
+import { aiEnabled } from "@/lib/ai/client";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
@@ -21,6 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     projects: memberships.map((m) => ({ id: m.project.id, name: m.project.name, roles: m.roles as Role[] })),
     notifications: notifications.map((n) => ({ id: n.id, title: n.title, link: n.link, read: n.read, createdAt: n.createdAt.toISOString() })),
     unreadCount,
+    aiEnabled: aiEnabled(),
     queueCounts: await queueCounts(memberships.map((m) => ({ projectId: m.project.id, actor: { id: user.id, roles: m.roles as Role[] } }))),
   };
 

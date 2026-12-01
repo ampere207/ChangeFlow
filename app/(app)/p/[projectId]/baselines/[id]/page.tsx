@@ -12,6 +12,8 @@ import { RelativeTime } from "@/components/common/relative-time";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { SciTypeIcon } from "@/components/sci/sci-type-icon";
 import { BaselineComparePicker } from "@/components/baselines/baseline-compare-picker";
+import { ReleaseNotesPanel, type SavedNotes } from "@/components/ai/release-notes-panel";
+import { can } from "@/lib/core/permissions";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Params = { projectId: string; id: string };
@@ -25,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 export default async function BaselinePage({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<{ compare?: string }> }) {
   const { projectId, id } = await params;
   const { compare } = await searchParams;
-  await requireProjectAccess(projectId);
+  const { actor } = await requireProjectAccess(projectId);
   const [baseline, all] = await Promise.all([getBaseline(projectId, id), listBaselines(projectId)]);
   if (!baseline) notFound();
 
@@ -171,7 +173,7 @@ export default async function BaselinePage({ params, searchParams }: { params: P
           <FileText className="size-4 text-muted-foreground" aria-hidden="true" /> Release notes
         </h2>
         <p className="text-small text-muted-foreground">
-          Change requests closed {previous ? `since “${previous.name}”` : "before this baseline"}. AI-written notes arrive in Phase 5.
+          Change requests closed {previous ? `since “${previous.name}”` : "before this baseline"} — the source for the release notes below.
         </p>
         {releaseCrs.length === 0 ? (
           <p className="text-muted-foreground">No change requests were closed in this period.</p>
@@ -187,6 +189,14 @@ export default async function BaselinePage({ params, searchParams }: { params: P
             ))}
           </ul>
         )}
+        <ReleaseNotesPanel
+          projectId={projectId}
+          baselineId={baseline.id}
+          baselineName={baseline.name}
+          canEdit={can(actor, "baseline.create", {}).allowed}
+          hasCandidates={releaseCrs.length > 0}
+          saved={(baseline.releaseNotes as SavedNotes | null) ?? null}
+        />
       </section>
     </div>
   );

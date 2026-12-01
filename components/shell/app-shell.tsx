@@ -26,6 +26,8 @@ export interface ShellData {
   notifications: ShellNotification[];
   unreadCount: number;
   queueCounts: Record<string, Partial<Record<"changes" | "audits", number>>>;
+  /** ANTHROPIC_API_KEY configured — AI buttons are disabled otherwise. */
+  aiEnabled: boolean;
 }
 
 const ShellContext = createContext<(ShellData & { currentProject: ShellProject | null; openPalette: () => void }) | null>(null);

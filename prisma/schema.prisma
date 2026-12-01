@@ -469,16 +469,23 @@ model Notification {
 }
 
 model AIRecord {
-  id           String   @id @default(cuid())
+  id           String    @id @default(cuid())
   projectId    String
   kind         String
   input        Json
   output       Json
   acceptedById String?
-  createdAt    DateTime @default(now())
+  /// What the human kept from the suggestion (e.g. accepted SCI keys); null until reviewed
+  accepted     Json?
+  acceptedAt   DateTime?
+  /// CR / SCI / baseline the suggestion was about, for lookups
+  subjectId    String?
+  createdAt    DateTime  @default(now())
 
   project    Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
   acceptedBy User?   @relation(fields: [acceptedById], references: [id])
+
+  @@index([projectId, kind, subjectId])
 }
 
 /// File attached to an SCI or a CR. Bytes live in the storage adapter (local /uploads by default — lib/storage).

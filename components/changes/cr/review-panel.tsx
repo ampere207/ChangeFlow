@@ -3,10 +3,10 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CheckCircle2, Loader2, Sparkles, XCircle } from "lucide-react";
+import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { DiffExplainer } from "@/components/ai/diff-explainer";
 import { DiffViewer } from "@/components/diff/diff-viewer";
 import { RelativeTime } from "@/components/common/relative-time";
 import { UserAvatar } from "@/components/common/user-avatar";
@@ -17,6 +17,8 @@ import type { CrStatus, ReviewVerdict } from "@/lib/core/types";
 
 interface Item {
   sci: { id: string; key: string; name: string };
+  fromVersionId: string | null;
+  toVersionId: string;
   fromLabel: string;
   toLabel: string;
   summary: string;
@@ -89,18 +91,10 @@ export function ReviewPanel({
                   <CheckCircle2 className="size-3.5" /> approved in round {round}
                 </span>
               )}
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span className="ml-auto">
-                    <Button variant="outline" size="sm" disabled className="border-ai/50 text-ai">
-                      <Sparkles /> Explain this diff
-                    </Button>
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent>AI diff explainer arrives in Phase 5</TooltipContent>
-              </Tooltip>
+
             </div>
             <p className="text-small text-muted-foreground">“{it.summary}”</p>
+            {it.fromVersionId && <DiffExplainer projectId={projectId} fromVersionId={it.fromVersionId} toVersionId={it.toVersionId} />}
             <DiffViewer diff={it.diff} fromLabel={it.fromLabel} toLabel={it.toLabel} />
             {it.reviews.length > 0 && (
               <ol className="space-y-2">

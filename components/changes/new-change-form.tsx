@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { runAction } from "@/components/common/run-action";
+import { DuplicateCheck } from "@/components/ai/duplicate-check";
 import { SciTypeIcon } from "@/components/sci/sci-type-icon";
 import { submitChangeRequest } from "@/lib/actions/changes";
 import { CHANGE_TYPES, formatCrNumber, PRIORITIES, type ChangeType, type Priority, type SciType } from "@/lib/core/types";
@@ -67,6 +68,7 @@ export function NewChangeForm({ projectId, scis }: { projectId: string; scis: { 
         <Label htmlFor="cr-description">Description</Label>
         <Textarea id="cr-description" value={description} onChange={(e) => setDescription(e.target.value)} rows={4} placeholder="What should change? Include steps to reproduce for a bug." />
       </div>
+      <DuplicateCheck projectId={projectId} title={title} description={description} />
       <div className="space-y-1.5">
         <Label htmlFor="cr-reason">Reason / justification</Label>
         <Textarea id="cr-reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={2} placeholder="Why is it needed? Who benefits?" />

@@ -412,3 +412,36 @@
     box-shadow: none;
   }
 }
+
+/* ─── AI (violet is reserved for AI — spec §9) ───────────────────────────── */
+.cf-ai-border {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--cf-surface), var(--cf-surface)) padding-box,
+    linear-gradient(90deg, #7c5cff, #38bdf8, #a78bfa, #7c5cff) border-box;
+  background-size:
+    100% 100%,
+    300% 100%;
+  animation: cf-ai-shift 4s linear infinite;
+}
+@keyframes cf-ai-shift {
+  to {
+    background-position:
+      0 0,
+      300% 0;
+  }
+}
+.cf-shimmer {
+  background: linear-gradient(90deg, var(--cf-surface-2) 0%, rgb(124 92 255 / 0.18) 50%, var(--cf-surface-2) 100%);
+  background-size: 200% 100%;
+  animation: cf-shimmer 1.2s linear infinite;
+  border-radius: 6px;
+}
+@keyframes cf-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}

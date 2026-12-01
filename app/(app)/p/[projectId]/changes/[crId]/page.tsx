@@ -30,6 +30,7 @@ import { WorkPanel } from "@/components/changes/cr/work-panel";
 import { ReviewPanel } from "@/components/changes/cr/review-panel";
 import { AuditPanel } from "@/components/changes/cr/audit-panel";
 import { ActivityTimeline } from "@/components/changes/cr/activity-timeline";
+import { AiImpactPanel, type ImpactRecord, type ImpactSuggestion } from "@/components/ai/ai-impact-panel";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -74,6 +75,16 @@ export default async function ChangeRequestPage({ params, searchParams }: { para
     if (m?.to) visited.add(m.to);
   }
   const reached = Math.max(0, ...[...visited].map((s) => LIFECYCLE.indexOf(s as CrStatus)));
+
+  const aiImpactRow = await prisma.aIRecord.findFirst({ where: { projectId, kind: "impact-suggest", subjectId: cr.id }, orderBy: { createdAt: "desc" } });
+  const aiImpact: ImpactRecord | null = aiImpactRow
+    ? {
+        recordId: aiImpactRow.id,
+        suggestions: ((aiImpactRow.output as { suggestions?: ImpactSuggestion[] }).suggestions ?? []).filter((s) => sciById.has(s.sciId)),
+        accepted: Array.isArray(aiImpactRow.accepted) ? (aiImpactRow.accepted as string[]) : null,
+      }
+    : null;
+  const canEvaluate = can(actor, "cr.evaluate", {}).allowed;
 
   const impact = analyzeImpact(
     graph.edges.map((e) => ({ from: e.from, to: e.to })),
@@ -177,6 +188,7 @@ export default async function ChangeRequestPage({ params, searchParams }: { para
           impacted={impact.impacted.map((i) => ({ id: i.id, key: sciRef(i.id).key, name: sciRef(i.id).name, type: sciRef(i.id).type, level: i.level, path: i.path.map((p) => sciRef(p).key) }))}
           countsByLevel={impact.countsByLevel}
           confirmed={cr.evaluation?.affectedSciIds.map((id) => sciRef(id).key) ?? null}
+          aiPanel={<AiImpactPanel projectId={projectId} crId={cr.id} canDecide={canEvaluate && ["SUBMITTED", "UNDER_EVALUATION"].includes(cr.status)} initial={aiImpact} />}
         />
       )}
 
@@ -186,7 +198,11 @@ export default async function ChangeRequestPage({ params, searchParams }: { para
           crId={cr.id}
           crKey={key}
           status={cr.status}
-          canEvaluate={can(actor, "cr.evaluate", {}).allowed}
+          canEvaluate={canEvaluate}
+          aiAccepted={(aiImpact?.accepted ?? []).map((key) => {
+            const sug = aiImpact!.suggestions.find((x) => x.sciKey === key)!;
+            return { sciId: sug.sciId, reason: sug.reason };
+          })}
           evaluation={
             cr.evaluation && {
               evaluator: cr.evaluation.evaluator,
@@ -289,6 +305,8 @@ async function ReviewTab({ cr, projectId, actorId, canReviewRole }: { cr: Cr; pr
       const diff = await buildDiffView(parent?.content ?? "", current.content, languageFor(t.sci.type, t.sci.tags));
       return {
         sci: { id: t.sci.id, key: t.sci.key, name: t.sci.name },
+        fromVersionId: t.newVersion!.parentVersionId,
+        toVersionId: t.newVersion!.id,
         fromLabel: parent ? versionLabel(parent.version) : "empty",
         toLabel: versionLabel(t.newVersion!.version),
         summary: t.newVersion!.changeSummary,

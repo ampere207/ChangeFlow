@@ -19,6 +19,7 @@ import { SciActions } from "@/components/sci/sci-actions";
 import { VersionHistory } from "@/components/sci/version-history";
 import { CompareBar } from "@/components/sci/compare-bar";
 import { DiffViewer } from "@/components/diff/diff-viewer";
+import { DiffExplainer } from "@/components/ai/diff-explainer";
 import { VersionTree } from "@/components/sci/version-tree";
 import { DependenciesPanel } from "@/components/sci/dependencies-panel";
 import { AttachmentsPanel } from "@/components/sci/attachments-panel";
@@ -288,6 +289,7 @@ async function CompareTab({
         toId={toV.id}
         options={versions.map((v) => ({ id: v.id, label: versionLabel(v.version, v.branch), summary: v.changeSummary }))}
       />
+      {fromV.id !== toV.id && <DiffExplainer key={`${fromV.id}-${toV.id}`} projectId={sci.projectId} fromVersionId={fromV.id} toVersionId={toV.id} />}
       <DiffViewer diff={diff} fromLabel={versionLabel(fromV.version, fromV.branch)} toLabel={versionLabel(toV.version, toV.branch)} />
     </section>
   );

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Network, Sparkles } from "lucide-react";
+import { Network } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SciTypeIcon } from "@/components/sci/sci-type-icon";
 import type { SciType } from "@/lib/core/types";
@@ -10,12 +10,14 @@ export function ImpactTab({
   impacted,
   countsByLevel,
   confirmed,
+  aiPanel,
 }: {
   projectId: string;
   related: { id: string; key: string; name: string }[];
   impacted: { id: string; key: string; name: string; type: SciType; level: number; path: string[] }[];
   countsByLevel: Record<number, number>;
   confirmed: string[] | null;
+  aiPanel?: React.ReactNode;
 }) {
   const levels = Object.keys(countsByLevel).map(Number).sort((a, b) => a - b);
   return (
@@ -68,14 +70,7 @@ export function ImpactTab({
           </p>
         )}
       </section>
-      <aside className="h-fit space-y-2 rounded-xl border border-dashed border-ai/50 bg-ai/5 p-4" aria-label="AI impact suggestions">
-        <h2 className="flex items-center gap-2 text-h3 text-ai">
-          <Sparkles className="size-4" aria-hidden="true" /> AI impact suggestions
-        </h2>
-        <p className="text-small text-muted-foreground">
-          Arrives in Phase 5: the assistant flags items the dependency graph can&apos;t see (for example the user manual). Suggestions stay drafts until the evaluator accepts them.
-        </p>
-      </aside>
+      {aiPanel}
     </div>
   );
 }

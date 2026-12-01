@@ -2,13 +2,18 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { AiBadge } from "@/components/ai/ai-badge";
+import { AiButton } from "@/components/ai/ai-button";
+import { AiShimmer } from "@/components/ai/ai-shimmer";
+import { acceptAi, callAi } from "@/components/ai/call";
+import type { EvaluationDraft } from "@/lib/ai/schemas";
 import { RelativeTime } from "@/components/common/relative-time";
 import { UserAvatar } from "@/components/common/user-avatar";
 import { runAction } from "@/components/common/run-action";
@@ -41,6 +46,7 @@ export function EvaluationPanel({
   canEvaluate,
   evaluation,
   candidates,
+  aiAccepted = [],
 }: {
   projectId: string;
   crId: string;
@@ -49,10 +55,15 @@ export function EvaluationPanel({
   canEvaluate: boolean;
   evaluation: Evaluation | null;
   candidates: { id: string; key: string; name: string; type: SciType; suggested: string | null }[];
+  /** SCIs the evaluator kept from the AI impact suggestions (spec §6.1). */
+  aiAccepted?: { sciId: string; reason: string }[];
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [affected, setAffected] = useState<string[]>(candidates.filter((c) => c.suggested).map((c) => c.id));
+  const [affected, setAffected] = useState<string[]>([...new Set([...candidates.filter((c) => c.suggested).map((c) => c.id), ...aiAccepted.map((a) => a.sciId)])]);
+  const aiReason = new Map(aiAccepted.map((a) => [a.sciId, a.reason]));
+  const [draft, setDraft] = useState<{ recordId: string; range: EvaluationDraft["effortPersonDays"] } | null>(null);
+  const [drafting, setDrafting] = useState(false);
   const [effort, setEffort] = useState("");
   const [risk, setRisk] = useState<RiskLevel>("MEDIUM");
   const [riskDescription, setRiskDescription] = useState("");
@@ -108,6 +119,22 @@ export function EvaluationPanel({
     return <p className="cf-card p-5 text-muted-foreground">{status === "UNDER_EVALUATION" ? "A developer is preparing the change report." : "This change request was not evaluated."}</p>;
   }
 
+  const draftWithAi = async () => {
+    setDrafting(true);
+    const res = await callAi<{ draft: EvaluationDraft }>("evaluation-draft", { projectId, crId, affectedSciIds: affected });
+    setDrafting(false);
+    if (!res.ok) return void toast.error(res.error);
+    const d = res.data.draft;
+    setEffort(String(d.effortPersonDays.likely));
+    setRisk(d.riskLevel.toUpperCase() as RiskLevel);
+    setRiskDescription(d.riskDescription);
+    setImpactSummary(d.impactSummary);
+    setTesting(d.testingNeeded.join("\n"));
+    setAlternatives(d.alternatives.join("\n"));
+    setDraft({ recordId: res.data.recordId, range: d.effortPersonDays });
+    toast.success("Draft filled in — review and edit it before submitting.");
+  };
+
   const effortNum = Number(effort);
   const valid = affected.length > 0 && effortNum > 0 && riskDescription.trim() && impactSummary.trim();
   const submit = () =>
@@ -123,26 +150,27 @@ export function EvaluationPanel({
           impactSummary,
           testingNeeded: lines(testing),
           alternatives: lines(alternatives),
+          aiAssisted: !!draft || aiAccepted.length > 0,
+          effortRange: draft?.range ?? null,
         }),
         "Change report sent to the CCA",
       );
-      if (ok) router.refresh();
+      if (ok) {
+        if (draft) void acceptAi(draft.recordId, { submitted: true });
+        router.refresh();
+      }
     });
 
   return (
     <section className="cf-card space-y-5 p-5" aria-label="Change report form">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-h3">Change report</h2>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span>
-              <Button variant="outline" disabled className="border-ai/50 text-ai">
-                <Sparkles /> Draft with AI
-              </Button>
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>AI drafting arrives in Phase 5</TooltipContent>
-        </Tooltip>
+        <div className="flex items-center gap-2">
+          {draft && <AiBadge label="AI draft — edit freely" />}
+          <AiButton onClick={draftWithAi} loading={drafting} disabled={affected.length === 0}>
+            {draft ? "Redraft with AI" : "Draft with AI"}
+          </AiButton>
+        </div>
       </div>
       <div className="space-y-1.5">
         <span className="text-sm font-medium">Affected SCIs — confirm the final list</span>
@@ -155,6 +183,11 @@ export function EvaluationPanel({
                 <span className="font-mono text-small">{c.key}</span>
                 <span className="truncate text-small text-muted-foreground">{c.name}</span>
                 {c.suggested && <span className="ml-auto shrink-0 rounded-full bg-warning/15 px-1.5 text-[10px] text-warning">{c.suggested}</span>}
+                {aiReason.has(c.id) && (
+                  <span title={aiReason.get(c.id)} className={c.suggested ? "" : "ml-auto"}>
+                    <AiBadge label="AI" className="px-1.5" />
+                  </span>
+                )}
               </label>
             </li>
           ))}
@@ -163,7 +196,12 @@ export function EvaluationPanel({
       <div className="grid gap-4 sm:grid-cols-[160px_1fr]">
         <div className="space-y-1.5">
           <Label htmlFor="ev-effort">Effort (person-days)</Label>
-          <Input id="ev-effort" type="number" min={0.5} step={0.5} value={effort} onChange={(e) => setEffort(e.target.value)} />
+          <Input id="ev-effort" type="number" min={0.25} step={0.25} value={effort} onChange={(e) => setEffort(e.target.value)} />
+          {draft && (
+            <p className="text-[11px] text-ai">
+              AI range {draft.range.low}–{draft.range.high} d (likely {draft.range.likely})
+            </p>
+          )}
         </div>
         <div className="space-y-1.5">
           <span className="text-sm font-medium">Risk level</span>
@@ -184,6 +222,7 @@ export function EvaluationPanel({
           </div>
         </div>
       </div>
+      {drafting && <AiShimmer lines={5} />}
       <div className="space-y-1.5">
         <Label htmlFor="ev-risk">Risk description</Label>
         <Textarea id="ev-risk" value={riskDescription} onChange={(e) => setRiskDescription(e.target.value)} rows={2} />
