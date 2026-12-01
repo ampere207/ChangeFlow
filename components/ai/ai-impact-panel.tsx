@@ -28,7 +28,7 @@ export interface ImpactRecord {
   accepted: string[] | null;
 }
 
-const CONF_CLS = { high: "text-ai", medium: "text-ai/80", low: "text-muted-foreground" } as const;
+const CONF_CLS = { high: "text-ai-ink", medium: "text-ai-ink/80", low: "text-muted-foreground" } as const;
 
 /**
  * AI impact suggestions on the CR Impact tab (spec §6.1). Suggestions stay drafts: the evaluator
@@ -65,7 +65,7 @@ export function AiImpactPanel({ projectId, crId, canDecide, initial }: { project
   return (
     <aside className="h-fit space-y-3 rounded-xl border border-ai/40 bg-ai/5 p-4" aria-label="AI impact suggestions">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-h3 text-ai">
+        <h2 className="flex items-center gap-2 text-h3 text-ai-ink">
           <Sparkles className="size-4" aria-hidden="true" /> AI impact suggestions
         </h2>
       </div>
@@ -88,11 +88,11 @@ export function AiImpactPanel({ projectId, crId, canDecide, initial }: { project
                   className="rounded-lg border border-border bg-background p-2.5"
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`/p/${projectId}/items/${s.sciId}`} className="font-mono text-small hover:text-primary">
+                    <Link href={`/p/${projectId}/items/${s.sciId}`} className="font-mono text-small hover:text-primary-ink">
                       {s.sciKey}
                     </Link>
                     <span className={cn("text-[11px] font-medium", CONF_CLS[s.confidence])}>{s.confidence} confidence</span>
-                    {!s.inGraph && <span className="rounded-full bg-warning/15 px-1.5 text-[10px] text-warning">missed by graph</span>}
+                    {!s.inGraph && <span className="rounded-full bg-warning/15 px-1.5 text-[10px] text-warning-ink">missed by graph</span>}
                     {canDecide && (
                       <span className="ml-auto flex gap-1">
                         <Button size="icon-xs" variant={on ? "secondary" : "ghost"} aria-pressed={on} aria-label={`Keep ${s.sciKey}`} onClick={() => (setChoice({ ...choice, [s.sciKey]: true }), setSaved(false))}>

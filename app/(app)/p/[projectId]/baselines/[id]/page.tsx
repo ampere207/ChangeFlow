@@ -57,7 +57,7 @@ export default async function BaselinePage({ params, searchParams }: { params: P
     <div className="mx-auto max-w-6xl space-y-6">
       <header className="space-y-2">
         <p className="flex items-center gap-2 text-muted-foreground">
-          <Milestone className="size-4 text-primary" aria-hidden="true" />
+          <Milestone className="size-4 text-primary-ink" aria-hidden="true" />
           <Link href={`/p/${projectId}/baselines`} className="hover:text-foreground">
             Baselines
           </Link>
@@ -84,7 +84,7 @@ export default async function BaselinePage({ params, searchParams }: { params: P
             {baseline.items.map((i) => (
               <TableRow key={i.id}>
                 <TableCell className="pl-4">
-                  <Link href={`/p/${projectId}/items/${i.sci.id}?v=${i.version.id}`} className="flex items-center gap-2.5 hover:text-primary">
+                  <Link href={`/p/${projectId}/items/${i.sci.id}?v=${i.version.id}`} className="flex items-center gap-2.5 hover:text-primary-ink">
                     <SciTypeIcon type={i.sci.type} />
                     <KeyText>{i.sci.key}</KeyText>
                     <span className="text-muted-foreground">{i.sci.name}</span>
@@ -119,17 +119,17 @@ export default async function BaselinePage({ params, searchParams }: { params: P
               {comparison.older.name} <ArrowRight className="inline size-3" /> {comparison.newer.name}
             </p>
             <div className="grid gap-4 md:grid-cols-3">
-              <CompareList title="Added" icon={Plus} tone="text-primary" empty="No SCIs added.">
+              <CompareList title="Added" icon={Plus} tone="text-primary-ink" empty="No SCIs added.">
                 {comparison.result.added.map((e) => {
                   const s = comparison.sciInfo.get(e.sciId)!;
                   return (
                     <li key={e.sciId}>
-                      <KeyText>{s.key}</KeyText> <span className="text-muted-foreground">{s.name}</span> <KeyText className="text-primary">v{e.version}</KeyText>
+                      <KeyText>{s.key}</KeyText> <span className="text-muted-foreground">{s.name}</span> <KeyText className="text-primary-ink">v{e.version}</KeyText>
                     </li>
                   );
                 })}
               </CompareList>
-              <CompareList title="Changed" icon={RefreshCw} tone="text-warning" empty="No SCIs changed.">
+              <CompareList title="Changed" icon={RefreshCw} tone="text-warning-ink" empty="No SCIs changed.">
                 {comparison.result.changed.map((c) => {
                   const s = comparison.sciInfo.get(c.sciId)!;
                   const crs = comparison.causes.get(c.sciId) ?? [];
@@ -137,12 +137,12 @@ export default async function BaselinePage({ params, searchParams }: { params: P
                     <li key={c.sciId}>
                       <KeyText>{s.key}</KeyText>{" "}
                       <KeyText className="text-muted-foreground">
-                        v{c.from} → <span className="text-warning">v{c.to}</span>
+                        v{c.from} → <span className="text-warning-ink">v{c.to}</span>
                       </KeyText>
                       <span className="block text-small text-muted-foreground">
                         {crs.length
                           ? crs.map((cr) => (
-                              <Link key={cr.id} href={`/p/${projectId}/changes/${cr.id}`} className="mr-2 font-mono text-primary hover:underline">
+                              <Link key={cr.id} href={`/p/${projectId}/changes/${cr.id}`} className="mr-2 font-mono text-primary-ink hover:underline">
                                 {formatCrNumber(cr.number)}
                               </Link>
                             ))
@@ -152,7 +152,7 @@ export default async function BaselinePage({ params, searchParams }: { params: P
                   );
                 })}
               </CompareList>
-              <CompareList title="Removed" icon={Minus} tone="text-danger" empty="No SCIs removed.">
+              <CompareList title="Removed" icon={Minus} tone="text-danger-ink" empty="No SCIs removed.">
                 {comparison.result.removed.map((e) => {
                   const s = comparison.sciInfo.get(e.sciId)!;
                   return (
@@ -181,7 +181,7 @@ export default async function BaselinePage({ params, searchParams }: { params: P
           <ul className="space-y-1">
             {releaseCrs.map((cr) => (
               <li key={cr.id}>
-                <Link href={`/p/${projectId}/changes/${cr.id}`} className="font-mono text-primary hover:underline">
+                <Link href={`/p/${projectId}/changes/${cr.id}`} className="font-mono text-primary-ink hover:underline">
                   {formatCrNumber(cr.number)}
                 </Link>{" "}
                 {cr.title} <span className="text-small text-muted-foreground">({cr.type.toLowerCase()})</span>

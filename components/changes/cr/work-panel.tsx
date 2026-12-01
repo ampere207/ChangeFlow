@@ -30,7 +30,7 @@ interface Task {
 /** Lock icon closes with a small spring on check-out and opens on check-in (spec §9). */
 function LockState({ status }: { status: EcoTaskStatus }) {
   const Icon = status === "CHECKED_OUT" ? Lock : status === "CHECKED_IN" ? CheckCircle2 : CircleDashed;
-  const color = status === "CHECKED_OUT" ? "text-warning" : status === "CHECKED_IN" ? "text-primary" : "text-muted-foreground";
+  const color = status === "CHECKED_OUT" ? "text-warning-ink" : status === "CHECKED_IN" ? "text-primary-ink" : "text-muted-foreground";
   const label = status === "CHECKED_OUT" ? "Checked out" : status === "CHECKED_IN" ? "Checked in" : "To do";
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-small", color)}>
@@ -116,12 +116,12 @@ export function WorkPanel({
               <div className="flex min-w-60 flex-1 items-start gap-2.5">
                 <SciTypeIcon type={t.sci.type} />
                 <div className="min-w-0">
-                  <Link href={`/p/${projectId}/items/${t.sci.id}`} className="hover:text-primary">
+                  <Link href={`/p/${projectId}/items/${t.sci.id}`} className="hover:text-primary-ink">
                     <span className="font-mono">{t.sci.key}</span> <span className="text-muted-foreground">{t.sci.name}</span>
                   </Link>
                   <p className="text-small">{t.description}</p>
                   {t.lock && (
-                    <p className="text-small text-warning">
+                    <p className="text-small text-warning-ink">
                       Locked by {t.lock.name} since <RelativeTime date={t.lock.at} />
                     </p>
                   )}
@@ -129,9 +129,9 @@ export function WorkPanel({
               </div>
               <span className="inline-flex items-center gap-1.5 text-small text-muted-foreground">
                 <UserAvatar name={t.assignee.name} color={t.assignee.avatarColor} size={20} /> {t.assignee.name}
-                {mine && <span className="text-primary">(you)</span>}
+                {mine && <span className="text-primary-ink">(you)</span>}
               </span>
-              <span className={cn("text-small tabular", overdue ? "font-medium text-danger" : "text-muted-foreground")}>
+              <span className={cn("text-small tabular", overdue ? "font-medium text-danger-ink" : "text-muted-foreground")}>
                 due {new Date(t.dueDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
                 {overdue && " · overdue"}
               </span>
@@ -141,7 +141,7 @@ export function WorkPanel({
                   initial={{ rotateX: 90, opacity: 0 }}
                   animate={{ rotateX: 0, opacity: 1 }}
                   transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                  className="rounded-md bg-primary/15 px-2 py-0.5 font-mono text-small text-primary"
+                  className="rounded-md bg-primary/15 px-2 py-0.5 font-mono text-small text-primary-ink"
                 >
                   → v{t.newVersion.version}
                 </motion.span>

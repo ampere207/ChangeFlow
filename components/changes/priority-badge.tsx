@@ -4,7 +4,7 @@ import { CHANGE_TYPE_META, PRIORITY_META } from "./meta";
 export function PriorityBadge({ priority }: { priority: Priority }) {
   const m = PRIORITY_META[priority];
   return (
-    <span className="inline-flex items-center gap-1 text-[11px] font-medium" style={{ color: m.color }}>
+    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
       <span className="size-1.5 rounded-full" style={{ background: m.color }} aria-hidden="true" />
       {m.label}
     </span>

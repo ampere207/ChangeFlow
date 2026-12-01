@@ -131,7 +131,7 @@ export function CreateBaselineDialog({ projectId, scis }: { projectId: string; s
           <>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <Lock className="size-4 text-primary" /> Freeze {picked.length} SCI{picked.length === 1 ? "" : "s"} as “{name}”?
+                <Lock className="size-4 text-primary-ink" /> Freeze {picked.length} SCI{picked.length === 1 ? "" : "s"} as “{name}”?
               </DialogTitle>
               <DialogDescription>
                 This freezes {picked.length} SCI{picked.length === 1 ? "" : "s"}. Future edits will need a change request. The baseline itself can never be changed.
@@ -145,7 +145,7 @@ export function CreateBaselineDialog({ projectId, scis }: { projectId: string; s
                     <span className="w-28 font-mono">{s.key}</span>
                     <span className="font-mono text-muted-foreground">
                       v{s.version}
-                      {bump.includes(s.id) && s.version && <span className="text-primary"> → v{nextMajor(s.version)}</span>}
+                      {bump.includes(s.id) && s.version && <span className="text-primary-ink"> → v{nextMajor(s.version)}</span>}
                     </span>
                   </li>
                 ))}

@@ -170,3 +170,28 @@ Phase 0 lands on `main` (Member 1). After that, Phase 1 modules can be split in 
 | Seed data out of sync with the workflow rules | Seed replays transitions through the core (D12). |
 | Kanban drag + forms complexity | Do the list view + action buttons first, then add drag on top. |
 | Scope creep in the animation polish | All motion is in Phase 6 except what each feature strictly needs; reduced-motion is always respected. |
+
+---
+
+## 8. Status (2026-12-01) — all phases complete
+
+| Phase | Delivered |
+|---|---|
+| 0 Foundation | Next 15 + Prisma 6 + Auth.js v5, Docker Postgres (port 5433), design tokens, app shell, projects & members |
+| 1 Core logic | `lib/core` (workflow, permissions, impact, versioning, audit, stats) with every §11 test |
+| 2 SCIs & baselines | Registry, editor, history, diff, version tree, dependencies, graph + impact simulation, baselines |
+| 3 Change control | `lib/services/change-control.ts`, Kanban, CR page, ECO, check-out/in, reviews, audits, notifications, seed replay, DB integration tests |
+| 4 Status reporting | Dashboard, "My queue" + sidebar badges, activity timeline, printable report, Ctrl/Cmd+K palette |
+| 5 AI | Five AI drafts with accept/reject, AIRecord logging, rate limit, no-key mode |
+| 6 Polish | Animated landing page, Playwright E2E + axe (WCAG A/AA) suite, accessibility/contrast/responsive fixes, CR attachments, Load demo data, README |
+
+**Definition of done (§13):** `npm run build`, `npm test`, `npm run test:integration`, `npx playwright test` pass; ESLint and TypeScript clean; `docker compose up -d && npm run db:seed && npm run dev` gives a populated demo; workflow rules are enforced on the server and tested; the app works without an AI key; the README maps features to the syllabus.
+
+### Deviations from the spec (deliberate)
+
+- **Model calls use structured outputs, not forced `tool_choice`** — current Claude models reject forced tool choice; `output_config.format` returns schema-constrained JSON, which is then validated with Zod (one retry). Server-side refusal fallback is enabled.
+- **Status donut groups the 11 CR states into 5 stages** — 11 hues failed the colour-blindness check; exact per-state counts are in the chart's table view, and the board keeps the spec's state colours.
+- **Accent colours have "ink" variants for text** (e.g. jade `#0a7a58` in light mode) so small text meets WCAG AA; fills and borders keep the spec colours.
+- **Extra demo CRs** (CR-008…010, CR-018…021) so every board column has cards and the charts have history.
+- **Schema additions:** `Attachment`, `KeyCounter`, `ChangeRequest.reviewRound`, `AIRecord.accepted/acceptedAt/subjectId`, `Evaluation.effortRange`.
+- **AI verified against a local mock of the Messages API only** — no real API calls were made during the build (no key configured).

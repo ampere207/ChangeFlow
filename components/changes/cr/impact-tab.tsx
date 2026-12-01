@@ -52,7 +52,7 @@ export function ImpactTab({
                     .map((i) => (
                       <li key={i.id} className="flex items-center gap-3 px-3 py-2">
                         <SciTypeIcon type={i.type} />
-                        <Link href={`/p/${projectId}/items/${i.id}`} className="font-mono hover:text-primary">
+                        <Link href={`/p/${projectId}/items/${i.id}`} className="font-mono hover:text-primary-ink">
                           {i.key}
                         </Link>
                         <span className="truncate text-muted-foreground">{i.name}</span>

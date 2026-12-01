@@ -64,7 +64,7 @@ export default async function ActivityPage({ params, searchParams }: { params: P
                         <Icon className="size-3.5 text-muted-foreground" aria-hidden="true" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p>{href ? <Link href={href} className="hover:text-primary">{e.summary}</Link> : e.summary}</p>
+                        <p>{href ? <Link href={href} className="hover:text-primary-ink">{e.summary}</Link> : e.summary}</p>
                         <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-small text-muted-foreground">
                           <UserAvatar name={e.actor.name} color={e.actor.avatarColor} size={14} /> {e.actor.name} · <RelativeTime date={e.createdAt} />
                           <span className="font-mono text-[10px]">{e.type}</span>
@@ -78,7 +78,7 @@ export default async function ActivityPage({ params, searchParams }: { params: P
             </section>
           ))}
           {events.length < total && (
-            <Link href={`${base}?${new URLSearchParams({ ...Object.fromEntries(Object.entries(sp).filter(([, v]) => v)), limit: String(limit + 100) } as Record<string, string>).toString()}`} scroll={false} className="block text-center text-primary hover:underline">
+            <Link href={`${base}?${new URLSearchParams({ ...Object.fromEntries(Object.entries(sp).filter(([, v]) => v)), limit: String(limit + 100) } as Record<string, string>).toString()}`} scroll={false} className="block text-center text-primary-ink hover:underline">
               Show more
             </Link>
           )}

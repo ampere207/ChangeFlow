@@ -54,14 +54,14 @@ export function VersionHistory({
             className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3"
           >
             <div className="flex w-36 shrink-0 items-center gap-2">
-              <KeyText className={cn("text-body font-semibold", isCurrent && "text-primary")}>{label}</KeyText>
+              <KeyText className={cn("text-body font-semibold", isCurrent && "text-primary-ink")}>{label}</KeyText>
               {v.branch && (
-                <span className="inline-flex items-center gap-0.5 rounded-full bg-ai/15 px-1.5 py-0.5 text-[10px] text-ai" title="Variant">
+                <span className="inline-flex items-center gap-0.5 rounded-full bg-ai/15 px-1.5 py-0.5 text-[10px] text-ai-ink" title="Variant">
                   <GitBranch className="size-3" aria-hidden="true" />
                   {v.branch}
                 </span>
               )}
-              {isCurrent && <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] text-primary">current</span>}
+              {isCurrent && <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] text-primary-ink">current</span>}
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate">{v.summary}</p>
@@ -71,12 +71,12 @@ export function VersionHistory({
                 </span>
                 <RelativeTime date={v.createdAt} />
                 {v.cr && (
-                  <Link href={`/p/${projectId}/changes/${v.cr.id}`} className="font-mono text-primary hover:underline">
+                  <Link href={`/p/${projectId}/changes/${v.cr.id}`} className="font-mono text-primary-ink hover:underline">
                     CR-{String(v.cr.number).padStart(3, "0")}
                   </Link>
                 )}
                 {v.baselines.map((b) => (
-                  <Link key={b.id} href={`/p/${projectId}/baselines/${b.id}`} className="inline-flex items-center gap-1 text-primary hover:underline">
+                  <Link key={b.id} href={`/p/${projectId}/baselines/${b.id}`} className="inline-flex items-center gap-1 text-primary-ink hover:underline">
                     <Milestone className="size-3" aria-hidden="true" /> {b.name}
                   </Link>
                 ))}

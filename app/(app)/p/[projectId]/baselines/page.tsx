@@ -47,9 +47,9 @@ export default async function BaselinesPage({ params }: { params: Promise<{ proj
               </span>
               <Link href={`/p/${projectId}/baselines/${b.id}`} className="cf-card block p-4 transition-colors hover:border-primary/50">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <Milestone className="size-4 text-primary" aria-hidden="true" />
+                  <Milestone className="size-4 text-primary-ink" aria-hidden="true" />
                   <h2 className="text-h3">{b.name}</h2>
-                  {i === 0 && <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">latest</span>}
+                  {i === 0 && <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary-ink">latest</span>}
                   <span className="ml-auto font-mono text-small text-muted-foreground tabular">{b._count.items} SCIs</span>
                 </div>
                 {b.description && <p className="mt-1 text-muted-foreground">{b.description}</p>}

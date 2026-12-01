@@ -23,7 +23,7 @@ export function KpiCard({
     <div className="cf-card flex flex-col gap-1 p-4">
       <div className="flex items-center justify-between text-small text-muted-foreground">
         <span>{label}</span>
-        <Icon className={cn("size-4", tone === "warning" && "text-warning", tone === "danger" && "text-danger")} aria-hidden="true" />
+        <Icon className={cn("size-4", tone === "warning" && "text-warning-ink", tone === "danger" && "text-danger-ink")} aria-hidden="true" />
       </div>
       <div className="font-heading text-kpi font-bold">{value === null ? <span className="text-muted-foreground">—</span> : <CountUp value={value} decimals={decimals} suffix={suffix} />}</div>
       {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}

@@ -30,6 +30,7 @@ import { WorkPanel } from "@/components/changes/cr/work-panel";
 import { ReviewPanel } from "@/components/changes/cr/review-panel";
 import { AuditPanel } from "@/components/changes/cr/audit-panel";
 import { ActivityTimeline } from "@/components/changes/cr/activity-timeline";
+import { AttachmentsPanel } from "@/components/sci/attachments-panel";
 import { AiImpactPanel, type ImpactRecord, type ImpactSuggestion } from "@/components/ai/ai-impact-panel";
 import { cn } from "@/lib/utils";
 
@@ -85,6 +86,7 @@ export default async function ChangeRequestPage({ params, searchParams }: { para
       }
     : null;
   const canEvaluate = can(actor, "cr.evaluate", {}).allowed;
+  const crAttachments = await prisma.attachment.findMany({ where: { crId: cr.id }, include: { uploadedBy: { select: { name: true } } }, orderBy: { createdAt: "desc" } });
 
   const impact = analyzeImpact(
     graph.edges.map((e) => ({ from: e.from, to: e.to })),
@@ -148,6 +150,14 @@ export default async function ChangeRequestPage({ params, searchParams }: { para
                 <Markdown>{cr.reason}</Markdown>
               </div>
             </section>
+            <AttachmentsPanel
+              projectId={projectId}
+              crId={cr.id}
+              canUpload
+              currentUserId={actor.id}
+              isAdmin={actor.roles.includes("ADMIN")}
+              attachments={crAttachments.map((a) => ({ id: a.id, name: a.name, size: a.size, uploadedBy: a.uploadedBy.name, uploadedById: a.uploadedById, createdAt: a.createdAt.toISOString() }))}
+            />
             <CommentsThread
               projectId={projectId}
               crId={cr.id}
@@ -163,7 +173,7 @@ export default async function ChangeRequestPage({ params, searchParams }: { para
               <ul className="space-y-1">
                 {cr.relatedSciIds.map((id) => (
                   <li key={id}>
-                    <Link href={`/p/${projectId}/items/${id}`} className="font-mono hover:text-primary">
+                    <Link href={`/p/${projectId}/items/${id}`} className="font-mono hover:text-primary-ink">
                       {sciRef(id).key}
                     </Link>{" "}
                     <span className="text-muted-foreground">{sciRef(id).name}</span>

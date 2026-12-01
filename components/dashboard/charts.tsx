@@ -158,7 +158,7 @@ export function CategoryBars({ title, subtitle, data }: { title: string; subtitl
         <ResponsiveContainer>
           <BarChart data={data} margin={{ top: 18, right: 4, bottom: 0, left: -24 }} barCategoryGap="28%">
             <CartesianGrid vertical={false} stroke="var(--cf-grid)" />
-            <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={{ stroke: "var(--cf-border)" }} />
+            <XAxis dataKey="label" tick={{ ...axisTick, fontSize: 10 }} interval={0} tickLine={false} axisLine={{ stroke: "var(--cf-border)" }} />
             <YAxis allowDecimals={false} tick={axisTick} tickLine={false} axisLine={false} />
             <Tooltip
               cursor={{ fill: "var(--cf-surface-2)" }}
@@ -186,6 +186,7 @@ export function WeeklyLine({ weeks }: { weeks: { week: string; opened: number; c
     { key: "closed", label: "Closed", color: "var(--cf-series-2)" },
   ] as const;
   const last = weeks.length - 1;
+  const endsTogether = weeks.length > 0 && Math.abs(weeks[last]!.opened - weeks[last]!.closed) < 1;
   return (
     <ChartCard
       title="Opened vs closed per week"
@@ -223,8 +224,9 @@ export function WeeklyLine({ weeks }: { weeks: { week: string; opened: number; c
                   content={(props) => {
                     const { x, y, index } = props as { x: number; y: number; index: number };
                     if (index !== last) return null;
+                    const dy = endsTogether ? (s.key === "opened" ? -5 : 11) : 4;
                     return (
-                      <text x={x + 8} y={y + 4} fontSize={11} fill="var(--cf-muted)">
+                      <text x={x + 8} y={y + dy} fontSize={11} fill="var(--cf-muted)">
                         {s.label}
                       </text>
                     );

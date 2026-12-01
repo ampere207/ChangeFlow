@@ -87,7 +87,7 @@ export function ReviewPanel({
                 <span className="font-mono">{it.sci.key}</span> <span className="text-muted-foreground">{it.sci.name}</span>
               </h2>
               {approved && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-small text-primary">
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-small text-primary-ink">
                   <CheckCircle2 className="size-3.5" /> approved in round {round}
                 </span>
               )}
@@ -100,7 +100,7 @@ export function ReviewPanel({
               <ol className="space-y-2">
                 {it.reviews.map((r) => (
                   <li key={r.id} className="flex gap-2 text-small">
-                    {r.verdict === "APPROVED" ? <CheckCircle2 className="mt-0.5 size-4 text-primary" /> : <XCircle className="mt-0.5 size-4 text-danger" />}
+                    {r.verdict === "APPROVED" ? <CheckCircle2 className="mt-0.5 size-4 text-primary-ink" /> : <XCircle className="mt-0.5 size-4 text-danger-ink" />}
                     <div>
                       <span className="font-medium">{r.reviewer.name}</span> {r.verdict === "APPROVED" ? "approved" : "requested changes"} (round {r.round}) ·{" "}
                       <RelativeTime date={r.createdAt} className="text-muted-foreground" />

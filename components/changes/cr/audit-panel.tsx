@@ -15,9 +15,9 @@ import type { CrStatus } from "@/lib/core/types";
 import { cn } from "@/lib/utils";
 
 const STATUS_UI = {
-  PASS: { icon: CheckCircle2, cls: "text-primary", label: "Auto-check passed" },
-  FAIL: { icon: XCircle, cls: "text-danger", label: "Auto-check failed" },
-  NEEDS_JUSTIFICATION: { icon: AlertTriangle, cls: "text-warning", label: "Needs your justification" },
+  PASS: { icon: CheckCircle2, cls: "text-primary-ink", label: "Auto-check passed" },
+  FAIL: { icon: XCircle, cls: "text-danger-ink", label: "Auto-check failed" },
+  NEEDS_JUSTIFICATION: { icon: AlertTriangle, cls: "text-warning-ink", label: "Needs your justification" },
 } as const;
 
 function Evidence({ evidence }: { evidence: Record<string, unknown> }) {
@@ -132,7 +132,7 @@ export function AuditPanel({
       {editable && (
         <section className="cf-card space-y-3 p-5" aria-label="Audit result">
           <h2 className="text-h3">Result</h2>
-          {passError && <p className="text-small text-warning">To pass: {passError}</p>}
+          {passError && <p className="text-small text-warning-ink">To pass: {passError}</p>}
           <Textarea value={findings} onChange={(e) => setFindings(e.target.value)} rows={3} placeholder="Findings (required to fail the audit)" aria-label="Findings" />
           <div className="flex flex-wrap justify-end gap-2">
             <Button variant="destructive" disabled={pending || !findings.trim()} onClick={() => submit("FAIL")}>
@@ -151,9 +151,9 @@ export function AuditPanel({
           <h2 className="text-h3">Audit record</h2>
           {audits.map((a) => (
             <div key={a.id} className="flex gap-2.5">
-              {a.result === "PASS" ? <ShieldCheck className="size-5 text-primary" /> : <ShieldX className="size-5 text-danger" />}
+              {a.result === "PASS" ? <ShieldCheck className="size-5 text-primary-ink" /> : <ShieldX className="size-5 text-danger-ink" />}
               <div className="min-w-0">
-                <p className={a.result === "PASS" ? "font-medium text-primary" : "font-medium text-danger"}>{a.result === "PASS" ? "Passed" : "Failed"}</p>
+                <p className={a.result === "PASS" ? "font-medium text-primary-ink" : "font-medium text-danger-ink"}>{a.result === "PASS" ? "Passed" : "Failed"}</p>
                 {a.findings && <p className="whitespace-pre-wrap">{a.findings}</p>}
                 <p className="flex items-center gap-1.5 text-small text-muted-foreground">
                   <UserAvatar name={a.auditor.name} color={a.auditor.avatarColor} size={14} /> {a.auditor.name} · <RelativeTime date={a.createdAt} />

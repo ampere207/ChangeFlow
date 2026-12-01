@@ -39,7 +39,7 @@ import { cn } from "@/lib/utils";
 const VIEW_KEY = "cf.changes.view";
 const ageDays = (iso: string) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000));
 
-function CardBody({ cr, projectId, lifted = false }: { cr: CrCard; projectId: string; lifted?: boolean }) {
+function CardBody({ cr, lifted = false }: { cr: CrCard; lifted?: boolean }) {
   return (
     <div
       className={cn(
@@ -49,9 +49,7 @@ function CardBody({ cr, projectId, lifted = false }: { cr: CrCard; projectId: st
       style={{ borderLeft: `3px solid ${PRIORITY_META[cr.priority].color}` }}
     >
       <div className="flex items-center justify-between gap-2">
-        <Link href={`/p/${projectId}/changes/${cr.id}`} className="font-mono text-small font-semibold hover:text-primary" onPointerDown={(e) => e.stopPropagation()}>
-          {formatCrNumber(cr.number)}
-        </Link>
+        <span className="font-mono text-small font-semibold">{formatCrNumber(cr.number)}</span>
         <TypeBadge type={cr.type} />
       </div>
       <p className="line-clamp-2 leading-snug">{cr.title}</p>
@@ -71,6 +69,7 @@ function CardBody({ cr, projectId, lifted = false }: { cr: CrCard; projectId: st
 
 function DraggableCard({ cr, projectId, dragging }: { cr: CrCard; projectId: string; dragging: boolean }) {
   const { attributes, listeners, setNodeRef } = useDraggable({ id: cr.id, data: { cr } });
+  const router = useRouter();
   return (
     <motion.li
       layout
@@ -84,10 +83,15 @@ function DraggableCard({ cr, projectId, dragging }: { cr: CrCard; projectId: str
         {...listeners}
         {...attributes}
         aria-roledescription="Draggable change request"
-        aria-label={`${formatCrNumber(cr.number)} ${cr.title}. Press space to pick up, arrow keys to move, space to drop.`}
         className="cursor-grab touch-none rounded-[12px] outline-none focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing"
+        // Click or Enter opens the CR; a pointer drag starts after 6px, a keyboard drag with Space.
+        onClick={() => router.push(`/p/${projectId}/changes/${cr.id}`)}
+        onKeyDown={(e) => {
+          listeners?.onKeyDown?.(e);
+          if (e.key === "Enter") router.push(`/p/${projectId}/changes/${cr.id}`);
+        }}
       >
-        <CardBody cr={cr} projectId={projectId} />
+        <CardBody cr={cr} />
       </div>
     </motion.li>
   );
@@ -160,7 +164,11 @@ export function ChangeBoard({ projectId, crs }: { projectId: string; crs: CrCard
     } catch {}
   };
 
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor));
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    // Space picks up / drops; Enter is kept for opening the card.
+    useSensor(KeyboardSensor, { keyboardCodes: { start: ["Space"], cancel: ["Escape"], end: ["Space"] } }),
+  );
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return crs.filter(
@@ -286,7 +294,7 @@ export function ChangeBoard({ projectId, crs }: { projectId: string; crs: CrCard
               ))}
             </div>
           </LayoutGroup>
-          <DragOverlay dropAnimation={{ duration: 180 }}>{active && <CardBody cr={active} projectId={projectId} lifted />}</DragOverlay>
+          <DragOverlay dropAnimation={{ duration: 180 }}>{active && <CardBody cr={active} lifted />}</DragOverlay>
         </DndContext>
       ) : (
         <div className="cf-card overflow-hidden">
@@ -312,12 +320,12 @@ export function ChangeBoard({ projectId, crs }: { projectId: string; crs: CrCard
                   className="border-b border-border last:border-0 hover:bg-surface-2/60"
                 >
                   <TableCell className="pl-4">
-                    <Link href={`/p/${projectId}/changes/${c.id}`} className="hover:text-primary">
+                    <Link href={`/p/${projectId}/changes/${c.id}`} className="hover:text-primary-ink">
                       <KeyText>{formatCrNumber(c.number)}</KeyText>
                     </Link>
                   </TableCell>
                   <TableCell className="max-w-96">
-                    <Link href={`/p/${projectId}/changes/${c.id}`} className="block truncate hover:text-primary">
+                    <Link href={`/p/${projectId}/changes/${c.id}`} className="block truncate hover:text-primary-ink">
                       {c.title}
                     </Link>
                   </TableCell>
@@ -352,7 +360,7 @@ export function ChangeBoard({ projectId, crs }: { projectId: string; crs: CrCard
         </div>
       )}
       <p className="text-small text-muted-foreground">
-        Drag a card to another column to move it — valid columns light up, others dim. With the keyboard: focus a card, press Space, use the arrow keys, then Space to drop.
+        Click a card (or press Enter) to open it. Drag a card to another column to move it — valid columns light up, others dim. With the keyboard: focus a card, press Space, use the arrow keys, then Space to drop.
       </p>
       <TransitionDialog
         projectId={projectId}

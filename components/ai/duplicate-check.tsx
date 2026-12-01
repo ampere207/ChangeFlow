@@ -62,8 +62,8 @@ export function DuplicateCheck({ projectId, title, description }: { projectId: s
   return (
     <section className="space-y-2 rounded-xl border border-ai/40 bg-ai/5 p-4" aria-label="Possible duplicate change requests" aria-live="polite">
       <div className="flex items-center gap-2">
-        <Sparkles className="size-4 text-ai" aria-hidden="true" />
-        <h2 className="font-medium text-ai">Is this already requested?</h2>
+        <Sparkles className="size-4 text-ai-ink" aria-hidden="true" />
+        <h2 className="font-medium text-ai-ink">Is this already requested?</h2>
         <AiBadge className="ml-1" />
         <Button size="icon-xs" variant="ghost" className="ml-auto" onClick={() => setDismissed(true)} aria-label="Dismiss duplicate check">
           <X />
@@ -86,7 +86,7 @@ export function DuplicateCheck({ projectId, title, description }: { projectId: s
                   href={`/p/${projectId}/changes/${m.id}`}
                   target="_blank"
                   onClick={() => recordId && void acceptAi(recordId, { opened: m.number })}
-                  className="mt-1 inline-flex items-center gap-1 text-small text-primary hover:underline"
+                  className="mt-1 inline-flex items-center gap-1 text-small text-primary-ink hover:underline"
                 >
                   Open {formatCrNumber(m.number)} and comment there instead <ExternalLink className="size-3" />
                 </Link>

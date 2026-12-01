@@ -87,7 +87,7 @@ export function DependenciesPanel({
             <li key={d.depId} className="flex items-center gap-3 px-4 py-2.5">
               <SciTypeIcon type={d.type} />
               <div className="min-w-0 flex-1">
-                <Link href={`/p/${projectId}/items/${d.id}`} className="hover:text-primary">
+                <Link href={`/p/${projectId}/items/${d.id}`} className="hover:text-primary-ink">
                   <KeyText>{d.key}</KeyText> <span className="text-muted-foreground">{d.name}</span>
                 </Link>
                 <p className="text-small text-muted-foreground">{verb(d)}</p>
@@ -184,7 +184,7 @@ export function DependenciesPanel({
             </div>
             {cycle && (
               <p role="alert" className="flex items-start gap-2 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-small">
-                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden="true" />
+                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger-ink" aria-hidden="true" />
                 <span>
                   <strong>Not added.</strong> <span className="font-mono">{cycle}</span>
                 </span>
@@ -219,7 +219,7 @@ export function DependenciesPanel({
                     .filter((i) => i.level === l)
                     .map((i) => (
                       <li key={i.id} className="text-small">
-                        <Link href={`/p/${projectId}/items/${i.id}`} className="font-mono hover:text-primary">
+                        <Link href={`/p/${projectId}/items/${i.id}`} className="font-mono hover:text-primary-ink">
                           {i.key}
                         </Link>
                         <span className="block truncate font-mono text-[11px] text-muted-foreground">{i.path.join(" → ")}</span>

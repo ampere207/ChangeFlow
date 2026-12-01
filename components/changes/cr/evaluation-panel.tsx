@@ -78,7 +78,7 @@ export function EvaluationPanel({
           <UserAvatar name={evaluation.evaluator.name} color={evaluation.evaluator.avatarColor} size={18} /> Evaluated by {evaluation.evaluator.name} ·{" "}
           <RelativeTime date={evaluation.createdAt} />
           {evaluation.aiAssisted && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-ai/15 px-2 py-0.5 text-ai">
+            <span className="inline-flex items-center gap-1 rounded-full bg-ai/15 px-2 py-0.5 text-ai-ink">
               <Sparkles className="size-3" /> AI-assisted
             </span>
           )}
@@ -182,7 +182,7 @@ export function EvaluationPanel({
                 <SciTypeIcon type={c.type} boxed={false} />
                 <span className="font-mono text-small">{c.key}</span>
                 <span className="truncate text-small text-muted-foreground">{c.name}</span>
-                {c.suggested && <span className="ml-auto shrink-0 rounded-full bg-warning/15 px-1.5 text-[10px] text-warning">{c.suggested}</span>}
+                {c.suggested && <span className="ml-auto shrink-0 rounded-full bg-warning/15 px-1.5 text-[10px] text-warning-ink">{c.suggested}</span>}
                 {aiReason.has(c.id) && (
                   <span title={aiReason.get(c.id)} className={c.suggested ? "" : "ml-auto"}>
                     <AiBadge label="AI" className="px-1.5" />
@@ -198,7 +198,7 @@ export function EvaluationPanel({
           <Label htmlFor="ev-effort">Effort (person-days)</Label>
           <Input id="ev-effort" type="number" min={0.25} step={0.25} value={effort} onChange={(e) => setEffort(e.target.value)} />
           {draft && (
-            <p className="text-[11px] text-ai">
+            <p className="text-[11px] text-ai-ink">
               AI range {draft.range.low}–{draft.range.high} d (likely {draft.range.likely})
             </p>
           )}

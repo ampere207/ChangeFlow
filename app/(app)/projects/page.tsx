@@ -9,6 +9,9 @@ import { EmptyState } from "@/components/common/empty-state";
 import { CreateProjectDialog } from "@/components/projects/create-project-dialog";
 import { ROLE_META } from "@/components/common/role-meta";
 import type { Role } from "@/lib/core/types";
+import { canLoadDemo } from "@/lib/demo-access";
+import { LoadDemoButton } from "@/components/projects/load-demo-button";
+import { DEMO_PROJECT_NAME } from "@/prisma/seed-data/seed-campusconnect";
 
 export const metadata: Metadata = { title: "Projects" };
 
@@ -22,6 +25,7 @@ export default async function ProjectsPage() {
     }),
     prisma.project.count(),
   ]);
+  const [mayLoadDemo, demoExists] = await Promise.all([canLoadDemo(user.id), prisma.project.count({ where: { name: DEMO_PROJECT_NAME } }).then((n) => n > 0)]);
   const mayCreate = can(null, "project.create", {
     isAdminSomewhere: memberships.some((m) => m.roles.includes("ADMIN")),
     anyProjectExists: projectCount > 0,
@@ -32,13 +36,23 @@ export default async function ProjectsPage() {
       <PageHeader
         title="Projects"
         description="Pick a project to manage its configuration items and changes."
-        actions={mayCreate && <CreateProjectDialog />}
+        actions={
+          <>
+            {mayLoadDemo && <LoadDemoButton exists={demoExists} />}
+            {mayCreate && <CreateProjectDialog />}
+          </>
+        }
       />
       {memberships.length === 0 ? (
         <EmptyState
           icon={FolderKanban}
           title={mayCreate ? "Create your first project to start tracking changes." : "You're not a member of any project yet. Ask an admin to add you."}
-          action={mayCreate && <CreateProjectDialog />}
+          action={
+            <div className="flex gap-2">
+              {mayCreate && <CreateProjectDialog />}
+              {mayLoadDemo && <LoadDemoButton exists={demoExists} />}
+            </div>
+          }
         />
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -46,7 +60,7 @@ export default async function ProjectsPage() {
             <li key={project.id}>
               <Link href={`/p/${project.id}`} className="cf-card group block h-full p-5 transition-colors hover:border-primary/50">
                 <div className="flex items-start justify-between gap-3">
-                  <h2 className="text-h3 group-hover:text-primary">{project.name}</h2>
+                  <h2 className="text-h3 group-hover:text-primary-ink">{project.name}</h2>
                   <FolderKanban className="size-4 text-muted-foreground" aria-hidden="true" />
                 </div>
                 <p className="mt-1 line-clamp-2 min-h-[2.75rem] text-muted-foreground">{project.description || "No description."}</p>

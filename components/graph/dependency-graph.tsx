@@ -59,7 +59,7 @@ function SciNodeView({ data }: NodeProps<SciNode>) {
         <span className="ml-auto size-2 rounded-full" style={{ background: status.color }} title={status.label} />
       </div>
       <p className="truncate text-[11px] text-muted-foreground">{data.name}</p>
-      <p className="font-mono text-[10px] text-muted-foreground/80">{data.version ? `v${data.version}` : ""}</p>
+      <p className="font-mono text-[10px] text-muted-foreground">{data.version ? `v${data.version}` : ""}</p>
       <AnimatePresence>
         {data.state === "lit" && data.level && (
           <motion.span
@@ -215,7 +215,7 @@ export function DependencyGraph({ projectId, graph, initialSelection }: { projec
                   <span className="w-28 font-mono">{n.key}</span>
                   <span className="min-w-0 flex-1 truncate">{n.name}</span>
                   <span className="hidden text-small text-muted-foreground md:block">{deps.length ? `depends on ${deps.join(", ")}` : "no dependencies"}</span>
-                  {result && (imp ? <span className="font-mono text-small text-warning">L{imp.level}</span> : result.sources.includes(n.id) && <span className="text-small text-primary">changed</span>)}
+                  {result && (imp ? <span className="font-mono text-small text-warning-ink">L{imp.level}</span> : result.sources.includes(n.id) && <span className="text-small text-primary-ink">changed</span>)}
                 </label>
               );
             })}
@@ -244,7 +244,7 @@ export function DependencyGraph({ projectId, graph, initialSelection }: { projec
       <aside className="cf-card h-fit space-y-4 p-4" aria-label="Impact simulator">
         <div className="space-y-1">
           <h2 className="flex items-center gap-2 text-h3">
-            <Zap className="size-4 text-warning" aria-hidden="true" /> Simulate a change
+            <Zap className="size-4 text-warning-ink" aria-hidden="true" /> Simulate a change
           </h2>
           <p className="text-small text-muted-foreground">Click items on the graph (or tick them in the list), then run the simulation.</p>
         </div>
@@ -307,7 +307,7 @@ export function DependencyGraph({ projectId, graph, initialSelection }: { projec
                       .filter((i) => i.level === l)
                       .map((i) => (
                         <li key={i.id}>
-                          <Link href={`/p/${projectId}/items/${i.id}`} className="font-mono text-small hover:text-primary">
+                          <Link href={`/p/${projectId}/items/${i.id}`} className="font-mono text-small hover:text-primary-ink">
                             {byId.get(i.id)?.key}
                           </Link>{" "}
                           <span className="text-small text-muted-foreground">{byId.get(i.id)?.name}</span>

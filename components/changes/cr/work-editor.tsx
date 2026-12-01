@@ -100,10 +100,10 @@ export function WorkEditor({
             <span className="font-mono">{sci.key}</span> {sci.name}
           </h1>
           <p className="flex flex-wrap items-center gap-2 text-small text-muted-foreground">
-            <span className="inline-flex items-center gap-1 text-warning">
+            <span className="inline-flex items-center gap-1 text-warning-ink">
               <Lock className="size-3.5" /> Checked out to you since <RelativeTime date={sci.checkedOutAt} />
             </span>
-            · base {current.label} · will become <span className="font-mono text-primary">{nextLabel}</span>
+            · base {current.label} · will become <span className="font-mono text-primary-ink">{nextLabel}</span>
           </p>
           <p className="text-small">
             <span className="text-muted-foreground">ECO task:</span> {task.description}
@@ -111,7 +111,7 @@ export function WorkEditor({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-small tabular" aria-live="polite">
-            <span className="text-primary">+{stats.added}</span> <span className="text-danger">−{stats.removed}</span>
+            <span className="text-primary-ink">+{stats.added}</span> <span className="text-danger-ink">−{stats.removed}</span>
           </span>
           <span className="text-small text-muted-foreground" aria-live="polite">
             {saving ? "Saving…" : dirty ? "Unsaved changes" : savedAt ? "Saved" : "Working copy"}
@@ -180,17 +180,17 @@ export function WorkEditor({
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 backdrop-blur-sm" role="status">
             <div className="cf-card flex flex-col items-center gap-3 px-10 py-8 text-center">
               <motion.span initial={{ rotate: -20, scale: 0.6 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 14 }}>
-                <LockOpen className="size-8 text-primary" aria-hidden="true" />
+                <LockOpen className="size-8 text-primary-ink" aria-hidden="true" />
               </motion.span>
               <div className="flex items-center gap-2 font-mono text-h2" style={{ perspective: 400 }}>
                 <span className="text-muted-foreground">{checkedIn.from}</span>
                 <span>→</span>
-                <motion.span initial={{ rotateX: 90 }} animate={{ rotateX: 0 }} transition={{ delay: 0.2, type: "spring", stiffness: 300, damping: 16 }} className="text-primary">
+                <motion.span initial={{ rotateX: 90 }} animate={{ rotateX: 0 }} transition={{ delay: 0.2, type: "spring", stiffness: 300, damping: 16 }} className="text-primary-ink">
                   {checkedIn.to}
                 </motion.span>
               </div>
               <p className="flex items-center gap-1.5 text-muted-foreground">
-                <Check className="size-4 text-primary" /> {sci.key} checked in — lock released
+                <Check className="size-4 text-primary-ink" /> {sci.key} checked in — lock released
               </p>
             </div>
           </motion.div>

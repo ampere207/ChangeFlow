@@ -24,6 +24,12 @@
   --cf-series-5: #d55181;
   --cf-bar: #12b886;
   --cf-grid: rgb(255 255 255 / 0.07);
+  /* Text ("ink") versions of the accents — ≥ 4.5:1 on every dark surface */
+  --cf-primary-ink: #12b886;
+  --cf-ai-ink: #a594ff;
+  --cf-warning-ink: #f59e0b;
+  --cf-danger-ink: #fb7185;
+  --cf-info-ink: #38bdf8;
   color-scheme: dark;
 }
 
@@ -44,6 +50,12 @@
   --cf-series-5: #e87ba4;
   --cf-bar: #0c8f68;
   --cf-grid: rgb(17 20 24 / 0.08);
+  /* Text ("ink") versions of the accents — ≥ 4.5:1 on every light surface */
+  --cf-primary-ink: #0a7a58;
+  --cf-ai-ink: #5b3fd6;
+  --cf-warning-ink: #9a5800;
+  --cf-danger-ink: #c3193f;
+  --cf-info-ink: #0b6aa3;
   color-scheme: light;
 }
 
@@ -161,6 +173,11 @@
   --color-warning: var(--cf-warning);
   --color-danger: var(--cf-danger);
   --color-info: var(--cf-info);
+  --color-primary-ink: var(--cf-primary-ink);
+  --color-ai-ink: var(--cf-ai-ink);
+  --color-warning-ink: var(--cf-warning-ink);
+  --color-danger-ink: var(--cf-danger-ink);
+  --color-info-ink: var(--cf-info-ink);
 
   --font-sans: var(--font-inter);
   --font-heading: var(--font-manrope);
@@ -444,4 +461,15 @@
   to {
     background-position: -200% 0;
   }
+}
+
+/* Brand gradient text — darker steps on light surfaces keep it readable */
+.cf-gradient-text {
+  background-image: linear-gradient(90deg, #12b886, #38bdf8, #12b886);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.light .cf-gradient-text {
+  background-image: linear-gradient(90deg, #0a7a58, #0f6fae, #0a7a58);
 }

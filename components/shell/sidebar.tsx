@@ -45,10 +45,10 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
             <Button
               variant="outline"
               className={cn("h-9 w-full justify-between gap-2 px-2.5", collapsed && "justify-center px-0")}
-              aria-label="Switch project"
+              aria-label={collapsed ? `Switch project (${currentProject?.name ?? "none"})` : undefined}
             >
               <span className="flex min-w-0 items-center gap-2">
-                <FolderKanban className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                <FolderKanban className="size-4 shrink-0 text-primary-ink" aria-hidden="true" />
                 {!collapsed && <span className="truncate">{currentProject?.name ?? "Select project"}</span>}
               </span>
               {!collapsed && <ChevronsUpDown className="size-3.5 text-muted-foreground" aria-hidden="true" />}
@@ -59,7 +59,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
             {projects.map((p) => (
               <DropdownMenuItem key={p.id} onSelect={() => router.push(`/p/${p.id}`)}>
                 <span className="truncate">{p.name}</span>
-                {p.id === currentProject?.id && <Check className="ml-auto size-4 text-primary" aria-hidden="true" />}
+                {p.id === currentProject?.id && <Check className="ml-auto size-4 text-primary-ink" aria-hidden="true" />}
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
@@ -94,12 +94,12 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
                       transition={{ type: "spring", stiffness: 500, damping: 40 }}
                     />
                   )}
-                  <item.icon className={cn("relative size-4 shrink-0", active && "text-primary")} aria-hidden="true" />
+                  <item.icon className={cn("relative size-4 shrink-0", active && "text-primary-ink")} aria-hidden="true" />
                   {!collapsed && <span className="relative flex-1 truncate">{item.label}</span>}
                   {!!count && (
                     <span
                       className={cn(
-                        "relative rounded-full bg-primary/15 px-1.5 font-mono text-[11px] text-primary tabular",
+                        "relative rounded-full bg-primary/15 px-1.5 font-mono text-[11px] text-primary-ink tabular",
                         collapsed && "absolute top-1 right-1 px-1 text-[9px]",
                       )}
                       aria-label={`${count} waiting on you`}

@@ -101,7 +101,7 @@ export default async function SciDetailPage({ params, searchParams }: { params: 
         </div>
         {sci.status === "BASELINED" && (
           <p className="flex items-start gap-2 rounded-lg border border-border bg-surface-2 px-3 py-2 text-small text-muted-foreground">
-            <Lock className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true" />
+            <Lock className="mt-0.5 size-3.5 shrink-0 text-primary-ink" aria-hidden="true" />
             <span>
               <strong className="text-foreground">Baselined — read-only.</strong> Changing this item requires an approved change request: a developer assigned on the ECO
               checks it out, edits it and checks it in as a new version.
@@ -110,7 +110,7 @@ export default async function SciDetailPage({ params, searchParams }: { params: 
         )}
         {sci.status === "CHECKED_OUT" && sci.checkedOutBy && sci.checkedOutAt && (
           <p className="flex items-center gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-small">
-            <Lock className="size-3.5 text-warning" aria-hidden="true" /> Locked by {sci.checkedOutBy.name} since <RelativeTime date={sci.checkedOutAt} />
+            <Lock className="size-3.5 text-warning-ink" aria-hidden="true" /> Locked by {sci.checkedOutBy.name} since <RelativeTime date={sci.checkedOutAt} />
           </p>
         )}
         {sci.status === "UNDER_REVIEW" && (
@@ -232,9 +232,9 @@ async function ContentTab({
       <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-2.5 text-small text-muted-foreground">
         <KeyText className="text-foreground">{versionLabel(version.version, version.branch)}</KeyText>
         {isCurrent ? (
-          <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary">current</span>
+          <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] text-primary-ink">current</span>
         ) : (
-          <Link href={base} className="text-primary hover:underline">
+          <Link href={base} className="text-primary-ink hover:underline">
             Viewing an older version — go to current
           </Link>
         )}
@@ -244,7 +244,7 @@ async function ContentTab({
         <RelativeTime date={version.createdAt} />
         <span className="truncate">“{version.changeSummary}”</span>
         {baselines.map((b) => (
-          <Link key={b.id} href={`/p/${sci.projectId}/baselines/${b.id}`} className="inline-flex items-center gap-1 text-primary hover:underline">
+          <Link key={b.id} href={`/p/${sci.projectId}/baselines/${b.id}`} className="inline-flex items-center gap-1 text-primary-ink hover:underline">
             <Milestone className="size-3" aria-hidden="true" /> {b.name}
           </Link>
         ))}

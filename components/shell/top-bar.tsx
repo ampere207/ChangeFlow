@@ -21,9 +21,29 @@ import { NotificationBell } from "./notification-bell";
 import { RoleChips } from "./role-chips";
 import { useShell } from "./app-shell";
 
+/** Detail pages are keyed by database ids; show the page title's key instead (e.g. "CR-012"). */
+function useDetailLabel(pathname: string) {
+  const [label, setLabel] = useState<string | null>(null);
+  useEffect(() => {
+    setLabel(null);
+    const read = () => {
+      const t = document.title.split(" · ")[0] ?? "";
+      const key = /^(CR-\d+|SCI-[A-Z]+-\d+)/.exec(t)?.[1];
+      setLabel(key ?? (t && t !== "ChangeFlow" ? t : null));
+    };
+    read();
+    const obs = new MutationObserver(read);
+    const head = document.querySelector("head");
+    if (head) obs.observe(head, { subtree: true, childList: true, characterData: true });
+    return () => obs.disconnect();
+  }, [pathname]);
+  return label;
+}
+
 function Breadcrumb() {
   const { currentProject } = useShell();
   const pathname = usePathname();
+  const detail = useDetailLabel(pathname);
   const crumbs: { label: string; href?: string }[] = [{ label: "Projects", href: "/projects" }];
   if (currentProject) {
     const base = `/p/${currentProject.id}`;
@@ -31,7 +51,7 @@ function Breadcrumb() {
     const rest = pathname.slice(base.length).split("/").filter(Boolean);
     const section = NAV_ITEMS.find((n) => n.href(currentProject.id) === `${base}/${rest[0]}`);
     if (section) crumbs.push({ label: section.label, href: `${base}/${rest[0]}` });
-    if (rest[1]) crumbs.push({ label: decodeURIComponent(rest[1]) });
+    if (rest[1]) crumbs.push({ label: rest[1] === "new" ? "New" : (detail ?? "…") });
   }
   return (
     <nav aria-label="Breadcrumb" className="min-w-0">
@@ -79,7 +99,7 @@ export function TopBar() {
         <Button
           variant="outline"
           className="hidden h-8 gap-2 px-2.5 text-muted-foreground md:inline-flex"
-          aria-label="Search and commands"
+          title="Search and commands (Ctrl K)"
           aria-keyshortcuts="Control+K Meta+K"
           onClick={openPalette}
         >

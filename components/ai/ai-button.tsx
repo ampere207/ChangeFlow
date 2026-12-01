@@ -16,7 +16,7 @@ export function AiButton({ children, onClick, loading, disabled, size = "default
       size={size}
       onClick={onClick}
       disabled={!aiEnabled || disabled || loading}
-      className={cn("cf-ai-border text-ai hover:bg-ai/10 hover:text-ai", !aiEnabled && "opacity-60", className)}
+      className={cn("cf-ai-border text-ai-ink hover:bg-ai/10 hover:text-ai-ink", !aiEnabled && "opacity-60", className)}
       aria-busy={loading}
     >
       {loading ? <Loader2 className="animate-spin" /> : <Sparkles />}

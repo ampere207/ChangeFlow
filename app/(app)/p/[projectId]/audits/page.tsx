@@ -45,7 +45,7 @@ export default async function AuditsPage({ params }: { params: Promise<{ project
           <ul className="divide-y divide-border">
             {awaiting.map((cr) => (
               <li key={cr.id} className="flex items-center gap-3 px-5 py-3">
-                <Link href={`/p/${projectId}/changes/${cr.id}?tab=audit`} className="font-mono hover:text-primary">
+                <Link href={`/p/${projectId}/changes/${cr.id}?tab=audit`} className="font-mono hover:text-primary-ink">
                   {formatCrNumber(cr.number)}
                 </Link>
                 <span className="flex-1 truncate">{cr.title}</span>
@@ -65,7 +65,7 @@ export default async function AuditsPage({ params }: { params: Promise<{ project
         <ul className="divide-y divide-border">
           {baselines.map((b) => (
             <li key={b.id} className="flex items-center gap-3 px-5 py-3">
-              <Link href={`/p/${projectId}/baselines/${b.id}`} className="flex-1 hover:text-primary">
+              <Link href={`/p/${projectId}/baselines/${b.id}`} className="flex-1 hover:text-primary-ink">
                 {b.name}
               </Link>
               {mayAuditBaseline && <BaselineAuditButton projectId={projectId} baselineId={b.id} name={b.name} />}
@@ -94,22 +94,22 @@ export default async function AuditsPage({ params }: { params: Promise<{ project
                 <TableRow key={a.id}>
                   <TableCell className="pl-5">
                     {a.result === "PASS" ? (
-                      <span className="inline-flex items-center gap-1.5 text-primary">
+                      <span className="inline-flex items-center gap-1.5 text-primary-ink">
                         <ShieldCheck className="size-4" /> Pass
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 text-danger">
+                      <span className="inline-flex items-center gap-1.5 text-danger-ink">
                         <ShieldX className="size-4" /> Fail
                       </span>
                     )}
                   </TableCell>
                   <TableCell>
                     {a.cr ? (
-                      <Link href={`/p/${projectId}/changes/${a.cr.id}?tab=audit`} className="hover:text-primary">
+                      <Link href={`/p/${projectId}/changes/${a.cr.id}?tab=audit`} className="hover:text-primary-ink">
                         <span className="font-mono">{formatCrNumber(a.cr.number)}</span> <span className="text-muted-foreground">{a.cr.title}</span>
                       </Link>
                     ) : a.baseline ? (
-                      <Link href={`/p/${projectId}/baselines/${a.baseline.id}`} className="hover:text-primary">
+                      <Link href={`/p/${projectId}/baselines/${a.baseline.id}`} className="hover:text-primary-ink">
                         Baseline “{a.baseline.name}”
                       </Link>
                     ) : null}

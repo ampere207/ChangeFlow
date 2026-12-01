@@ -57,13 +57,13 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
       <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
         <section className="cf-card" aria-label="My queue">
           <h2 className="flex items-center gap-2 border-b border-border px-4 py-3 text-h3">
-            <Inbox className="size-4 text-primary" aria-hidden="true" /> My queue
-            <span className="rounded-full bg-primary/15 px-2 font-mono text-small text-primary tabular">{queue.length}</span>
+            <Inbox className="size-4 text-primary-ink" aria-hidden="true" /> My queue
+            <span className="rounded-full bg-primary/15 px-2 font-mono text-small text-primary-ink tabular">{queue.length}</span>
             <span className="ml-auto text-small font-normal text-muted-foreground">waiting on you, based on your roles</span>
           </h2>
           {queue.length === 0 ? (
             <p className="flex items-center gap-2 px-4 py-6 text-muted-foreground">
-              <CheckCircle2 className="size-4 text-primary" /> Nothing is waiting on you.
+              <CheckCircle2 className="size-4 text-primary-ink" /> Nothing is waiting on you.
             </p>
           ) : (
             <ul className="max-h-80 divide-y divide-border overflow-y-auto">
@@ -76,7 +76,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
                     <span className="w-20 shrink-0 rounded-md bg-surface-2 px-1.5 py-0.5 text-center text-[11px] text-muted-foreground">{QUEUE_LABEL[q.kind]}</span>
                     <span className="font-mono">{formatCrNumber(q.crNumber)}</span>
                     <span className="min-w-0 flex-1 truncate">{q.title}</span>
-                    <span className="shrink-0 text-small text-primary">{q.action} →</span>
+                    <span className="shrink-0 text-small text-primary-ink">{q.action} →</span>
                   </Link>
                 </li>
               ))}
@@ -86,14 +86,14 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
 
         <section className="cf-card" aria-label="Next release">
           <h2 className="flex items-center gap-2 border-b border-border px-4 py-3 text-h3">
-            <Rocket className="size-4 text-primary" aria-hidden="true" /> Next release
+            <Rocket className="size-4 text-primary-ink" aria-hidden="true" /> Next release
           </h2>
           <div className="space-y-2 px-4 py-3">
             <p className="text-small text-muted-foreground">
               {d.nextRelease.since ? (
                 <>
                   Closed since{" "}
-                  <Link href={`${base}/baselines/${d.nextRelease.since.id}`} className="text-primary hover:underline">
+                  <Link href={`${base}/baselines/${d.nextRelease.since.id}`} className="text-primary-ink underline underline-offset-2">
                     {d.nextRelease.since.name}
                   </Link>
                 </>
@@ -108,7 +108,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
               <ul className="space-y-1.5">
                 {d.nextRelease.crs.map((c) => (
                   <li key={c.id} className="flex items-center gap-2">
-                    <Link href={`${base}/changes/${c.id}`} className="font-mono hover:text-primary">
+                    <Link href={`${base}/changes/${c.id}`} className="font-mono hover:text-primary-ink">
                       {formatCrNumber(c.number)}
                     </Link>
                     <span className="min-w-0 flex-1 truncate">{c.title}</span>
@@ -117,7 +117,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
                 ))}
               </ul>
             )}
-            <Link href={`${base}/baselines`} className="inline-flex items-center gap-1 pt-1 text-small text-primary hover:underline">
+            <Link href={`${base}/baselines`} className="inline-flex items-center gap-1 pt-1 text-small text-primary-ink hover:underline">
               <Milestone className="size-3.5" /> Baselines
             </Link>
           </div>
@@ -134,7 +134,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
         <CategoryBars title="CRs by priority" data={Object.entries(d.byPriority).map(([k, v]) => ({ label: PRIORITY_META[k as keyof typeof PRIORITY_META].label, value: v }))} />
         <section className="cf-card p-4" aria-label="Change volatility">
           <h2 className="flex items-center gap-2 text-h3">
-            <TrendingUp className="size-4 text-warning" aria-hidden="true" /> Change volatility
+            <TrendingUp className="size-4 text-warning-ink" aria-hidden="true" /> Change volatility
           </h2>
           <p className="mb-3 text-small text-muted-foreground">Versions per SCI in the last 30 days — the top 5 are flagged unstable.</p>
           <ol className="space-y-2.5">
@@ -143,11 +143,11 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
               return (
                 <li key={v.sciId} className="space-y-1">
                   <div className="flex items-center gap-2 text-small">
-                    <Link href={`${base}/items/${v.sciId}?tab=history`} className="font-mono hover:text-primary">
+                    <Link href={`${base}/items/${v.sciId}?tab=history`} className="font-mono hover:text-primary-ink">
                       {v.key}
                     </Link>
                     <span className="min-w-0 flex-1 truncate text-muted-foreground">{v.name}</span>
-                    {v.unstable && <span className="rounded-full bg-warning/15 px-1.5 text-[10px] font-medium text-warning">unstable</span>}
+                    {v.unstable && <span className="rounded-full bg-warning/15 px-1.5 text-[10px] font-medium text-warning-ink">unstable</span>}
                     <span className="w-6 text-right font-mono tabular">{v.versions}</span>
                   </div>
                   <div className="h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
@@ -160,10 +160,10 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
         </section>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <section className="cf-card" aria-label="Locked SCIs">
           <h2 className="flex items-center gap-2 border-b border-border px-4 py-3 text-h3">
-            <Lock className="size-4 text-warning" aria-hidden="true" /> Locked right now
+            <Lock className="size-4 text-warning-ink" aria-hidden="true" /> Locked right now
           </h2>
           {d.locked.length === 0 ? (
             <p className="px-4 py-4 text-muted-foreground">No configuration items are checked out.</p>
@@ -171,7 +171,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
             <ul className="divide-y divide-border">
               {d.locked.map((l) => (
                 <li key={l.id} className="flex items-center gap-3 px-4 py-2.5">
-                  <Link href={`${base}/items/${l.id}`} className="font-mono hover:text-primary">
+                  <Link href={`${base}/items/${l.id}`} className="font-mono hover:text-primary-ink">
                     {l.key}
                   </Link>
                   <span className="min-w-0 flex-1 truncate text-muted-foreground">{l.name}</span>
@@ -185,7 +185,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
         </section>
         <section className="cf-card" aria-label="Overdue ECO tasks">
           <h2 className="flex items-center gap-2 border-b border-border px-4 py-3 text-h3">
-            <AlarmClock className="size-4 text-danger" aria-hidden="true" /> Overdue ECO tasks
+            <AlarmClock className="size-4 text-danger-ink" aria-hidden="true" /> Overdue ECO tasks
           </h2>
           {d.overdue.length === 0 ? (
             <p className="px-4 py-4 text-muted-foreground">Nothing is overdue.</p>
@@ -193,13 +193,13 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
             <ul className="divide-y divide-border">
               {d.overdue.map((t) => (
                 <li key={t.id} className="flex items-center gap-3 px-4 py-2.5">
-                  <Link href={`${base}/changes/${t.cr.id}?tab=work`} className="font-mono hover:text-primary">
+                  <Link href={`${base}/changes/${t.cr.id}?tab=work`} className="font-mono hover:text-primary-ink">
                     {formatCrNumber(t.cr.number)}
                   </Link>
                   <span className="font-mono text-muted-foreground">{t.sciKey}</span>
                   <span className="ml-auto inline-flex items-center gap-1.5 text-small">
                     <UserAvatar name={t.assignee.name} color={t.assignee.avatarColor} size={16} /> {t.assignee.name} ·{" "}
-                    <span className="text-danger">
+                    <span className="text-danger-ink">
                       due <RelativeTime date={t.dueDate} />
                     </span>
                   </span>

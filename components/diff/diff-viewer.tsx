@@ -89,7 +89,7 @@ export function DiffViewer({ diff, fromLabel, toLabel }: { diff: DiffView; fromL
           {fromLabel} → {toLabel}
         </span>
         <span className="font-mono text-small tabular">
-          <span className="text-primary">+{diff.added}</span> <span className="text-danger">−{diff.removed}</span>
+          <span className="text-primary-ink">+{diff.added}</span> <span className="text-danger-ink">−{diff.removed}</span>
         </span>
         <div className="ml-auto flex rounded-lg border border-border p-0.5" role="group" aria-label="Diff layout">
           <Button variant={mode === "split" ? "secondary" : "ghost"} size="sm" onClick={() => changeMode("split")} aria-pressed={mode === "split"}>
@@ -117,7 +117,7 @@ export function DiffViewer({ diff, fromLabel, toLabel }: { diff: DiffView; fromL
                       <td className="w-4 text-center text-muted-foreground select-none" aria-hidden="true">
                         {sign(it.item.kind)}
                       </td>
-                      <td className="pr-4 whitespace-pre-wrap break-all">
+                      <td className="pr-4 whitespace-pre-wrap [overflow-wrap:anywhere]">
                         <span className="sr-only">{it.item.kind === "add" ? "added: " : it.item.kind === "del" ? "removed: " : ""}</span>
                         <Spans line={it.item} />
                       </td>
@@ -140,7 +140,7 @@ export function DiffViewer({ diff, fromLabel, toLabel }: { diff: DiffView; fromL
                             <td className={cn("w-10 px-2 text-right align-top text-muted-foreground/70 select-none", l ? rowBg(l.kind) : "bg-surface-2/40")}>{no ?? ""}</td>
                             <td
                               className={cn(
-                                "w-1/2 pr-4 align-top whitespace-pre-wrap break-all",
+                                "w-1/2 pr-4 align-top whitespace-pre-wrap [overflow-wrap:anywhere]",
                                 l ? rowBg(l.kind) : "bg-surface-2/40",
                                 side === "left" && "border-r border-border",
                               )}

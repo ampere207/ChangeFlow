@@ -6,20 +6,23 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { RelativeTime } from "@/components/common/relative-time";
 import { runAction } from "@/components/common/run-action";
-import { deleteAttachment, uploadSciAttachment } from "@/lib/actions/attachments";
+import { deleteAttachment, uploadCrAttachment, uploadSciAttachment } from "@/lib/actions/attachments";
 
 const fmtSize = (n: number) => (n < 1024 ? `${n} B` : n < 1024 ** 2 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1024 ** 2).toFixed(1)} MB`);
 
 export function AttachmentsPanel({
   projectId,
   sciId,
+  crId,
   attachments,
   canUpload,
   currentUserId,
   isAdmin,
 }: {
   projectId: string;
-  sciId: string;
+  /** Exactly one of sciId / crId. */
+  sciId?: string;
+  crId?: string;
   attachments: { id: string; name: string; size: number; uploadedBy: string; uploadedById: string; createdAt: string }[];
   canUpload: boolean;
   currentUserId: string;
@@ -30,7 +33,7 @@ export function AttachmentsPanel({
   const onFile = (file: File | undefined) => {
     if (!file) return;
     start(async () => {
-      await runAction(uploadSciAttachment({ projectId, sciId, file }), `${file.name} attached`);
+      await runAction(crId ? uploadCrAttachment({ projectId, crId, file }) : uploadSciAttachment({ projectId, sciId: sciId!, file }), `${file.name} attached`);
       if (input.current) input.current.value = "";
     });
   };
@@ -43,7 +46,7 @@ export function AttachmentsPanel({
         <span className="font-mono text-small text-muted-foreground">{attachments.length}</span>
         {canUpload && (
           <>
-            <input ref={input} type="file" className="sr-only" id="sci-upload" onChange={(e) => onFile(e.target.files?.[0])} />
+            <input ref={input} type="file" className="sr-only" id={`upload-${crId ?? sciId}`} aria-label="Choose a file to attach" onChange={(e) => onFile(e.target.files?.[0])} />
             <Button variant="outline" size="sm" className="ml-auto" disabled={pending} onClick={() => input.current?.click()}>
               {pending ? <Loader2 className="animate-spin" /> : <Upload />} Upload file
             </Button>
@@ -56,7 +59,7 @@ export function AttachmentsPanel({
         <ul className="divide-y divide-border">
           {attachments.map((a) => (
             <li key={a.id} className="flex items-center gap-3 px-4 py-2">
-              <a href={`/api/files/${a.id}`} className="flex min-w-0 flex-1 items-center gap-2 hover:text-primary">
+              <a href={`/api/files/${a.id}`} className="flex min-w-0 flex-1 items-center gap-2 hover:text-primary-ink">
                 <Download className="size-3.5 shrink-0" aria-hidden="true" />
                 <span className="truncate">{a.name}</span>
               </a>

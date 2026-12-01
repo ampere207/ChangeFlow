@@ -182,19 +182,19 @@ export function SciRegistry({ projectId, scis, mayCreate }: { projectId: string;
                   <TableCell className="pl-4">
                     <div className="flex items-center gap-2.5">
                       <SciTypeIcon type={s.type} />
-                      <Link href={`/p/${projectId}/items/${s.id}`} className="font-medium hover:text-primary">
+                      <Link href={`/p/${projectId}/items/${s.id}`} className="font-medium hover:text-primary-ink">
                         <KeyText>{s.key}</KeyText>
                       </Link>
                     </div>
                   </TableCell>
                   <TableCell className="max-w-80">
-                    <Link href={`/p/${projectId}/items/${s.id}`} className="block truncate hover:text-primary">
+                    <Link href={`/p/${projectId}/items/${s.id}`} className="block truncate hover:text-primary-ink">
                       {s.name}
                     </Link>
                     {s.tags.length > 0 && (
                       <div className="mt-0.5 flex flex-wrap gap-1">
                         {s.tags.map((t) => (
-                          <button key={t} type="button" onClick={() => setTag(t)} className="text-[11px] text-muted-foreground hover:text-primary">
+                          <button key={t} type="button" onClick={() => setTag(t)} className="text-[11px] text-muted-foreground hover:text-primary-ink">
                             #{t}
                           </button>
                         ))}
@@ -205,7 +205,7 @@ export function SciRegistry({ projectId, scis, mayCreate }: { projectId: string;
                     <div className="flex flex-col items-start gap-0.5">
                       <SciStatusChip status={s.status} />
                       {s.checkedOutBy && (
-                        <span className="text-[11px] text-warning">
+                        <span className="text-[11px] text-warning-ink">
                           Locked by {s.checkedOutBy.name} since <RelativeTime date={s.checkedOutBy.at} />
                         </span>
                       )}
@@ -248,7 +248,7 @@ export function SciRegistry({ projectId, scis, mayCreate }: { projectId: string;
                     <SciTypeIcon type={s.type} />
                     <div className="min-w-0">
                       <KeyText className="block text-small text-muted-foreground">{s.key}</KeyText>
-                      <span className="block truncate font-medium group-hover:text-primary">{s.name}</span>
+                      <span className="block truncate font-medium group-hover:text-primary-ink">{s.name}</span>
                     </div>
                   </div>
                   {(s.status === "BASELINED" || s.status === "CHECKED_OUT") && <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-label="Read-only" />}

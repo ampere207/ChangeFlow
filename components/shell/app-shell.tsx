@@ -59,7 +59,8 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
 
   useEffect(() => {
     try {
-      setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1");
+      const saved = localStorage.getItem(COLLAPSE_KEY);
+      setCollapsed(saved === null ? window.innerWidth < 1024 : saved === "1");
     } catch {}
   }, []);
   const toggle = () =>
